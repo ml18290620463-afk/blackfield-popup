@@ -1,8 +1,9 @@
+import {asset} from './asset-loader.js';
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 // The supplied GLB is the sole source of character geometry and artwork.
 export async function makeGirl(){
- const gltf=await new GLTFLoader().loadAsync('./assets/hero/hero.glb');
+ const gltf=await new GLTFLoader().parseAsync(await asset('./assets/hero/hero.glb','arrayBuffer'),'./assets/hero/');
  const root=new THREE.Group(),body=new THREE.Group(),model=gltf.scene;root.add(body);body.add(model);
  let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
  const scale=3.6/size.y;model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);

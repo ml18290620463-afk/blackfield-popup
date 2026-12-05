@@ -1,12 +1,13 @@
+import {asset,artwork} from './asset-loader.js';
 import * as THREE from 'three';
 import {imageCard} from './lib/paperkit-3d.js';
 export const floraReveal={value:0};
 export async function loadFlora(paper){
- const manifest=await fetch('./assets/flora/manifest.json').then(r=>r.json());
+ const manifest=await asset('./assets/flora/manifest.json');
  const loader=new THREE.ImageLoader();
  return Promise.all(manifest.map(async rec=>{
   const id=String(rec.id).padStart(2,'0');
-  const [black,color]=await Promise.all(['black','color'].map(k=>loader.loadAsync(`./assets/flora/${k}_${id}.webp`)));
+  const [black,color]=await Promise.all(['black','color'].map(k=>artwork(`./assets/flora/${k}_${id}.webp`)));
   return doubleSidedImageCard(black,color,rec,paper);
  }));
 }

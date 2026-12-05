@@ -35,6 +35,8 @@ import {loadFlora,floraReveal} from './flora.js';
 import {makeGirl} from './hero.js';
 import {directionalLighting} from './directional-light.js';
 import {createHarness} from './harness.js';
+
+export async function startScene(){
 const Q=new URLSearchParams(location.search), TEST=Q.has('test');
 const colors=['#C9422C','#257F8C','#B83A67','#D89B28','#38754A','#6E4785'];
 const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:.78,skyIntensity:.6,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.4,ramp:.27,maxBlur:16,tint:[1,1,1],exposure:.88,contrast:1.05,saturation:1,greenDesat:0,vignette:0}});
@@ -237,3 +239,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)releasePad(
 window.__blackfield={audio:()=>({enabled:audible,state:sound.ctx?.state||"locked",shared:H.audio===sound,volume:sound.volume,musicGain:music.chain?.master.gain.value,error:audioError}),navigation:()=>({target:walkTarget?.toArray()||null,holding:!!pointer?.hold}),edgeWalk:toggleEdgeWalk,route:()=>({active:edgeWalk,kind:routeKind}),reveal:()=>floraReveal.value,heading:()=>H.hero?.group.rotation.y,lighting:()=>({...lightField.state}),species:24,plants:plants.length,exploration:()=>({position:H.hero?.group.position.toArray(),pool:plants.length,visible:plants.filter(p=>p.group.visible).length,rising:plants.filter(p=>p.life?.target===1&&!p.life.atRest).length,falling:plants.filter(p=>p.life?.target===0&&!p.life.atRest).length}),travelerCards:girl?.state().cards||0,hero:()=>girl?.state(),turn:()=>document.querySelector('#turn').click(),rotateHero:()=>girl?.turn(clock),continuity,macro:(i=0)=>{macro=plants[i];document.querySelector('#close').hidden=false;},angle:()=>angle};
 
 H.start();
+
+}
