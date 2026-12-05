@@ -1,0 +1,16 @@
+{
+  "clickTarget": [
+    -2.403981108025194,
+    0,
+    4.404254993254369
+  ],
+  "arrived": [
+    -2.321646342592555,
+    0.02,
+    4.2534121681736785
+  ],
+  "holdRelease": true,
+  "keyboardTakeover": true,
+  "mobileHold": true,
+  "errors": []
+}

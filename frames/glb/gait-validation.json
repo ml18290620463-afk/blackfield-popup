@@ -1,0 +1,88 @@
+{
+  "gait-front": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "facing": 0,
+      "gait": 0,
+      "phase": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "gait-rotated": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 2.7020047215070353e-16,
+      "angularVelocity": 0.8196384059831018,
+      "facing": 3.141592653589793,
+      "gait": 0,
+      "phase": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "gait-return": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 1.8300336577999352e-20,
+      "angularVelocity": 0.8198227158782505,
+      "facing": 6.283185307179586,
+      "gait": 0,
+      "phase": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "gait-step-a": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 6.094747936968785,
+      "angularVelocity": 0,
+      "facing": 0,
+      "gait": 0.9888910034617577,
+      "phase": 13.580527958767023,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "gait-step-b": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 6.164019241134186,
+      "angularVelocity": 0,
+      "facing": 0,
+      "gait": 0.9977571322805142,
+      "phase": 18.328450873854074,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,33 @@
+{
+  "movement": {
+    "before": [
+      0,
+      0.02,
+      0
+    ],
+    "after": [
+      5.565121792643852,
+      0.02,
+      -3.339073075586311
+    ]
+  },
+  "clips": [],
+  "hero": {
+    "source": "assets/hero/hero.glb",
+    "height": 3.6,
+    "ground": 0,
+    "meshes": 1,
+    "vertices": 57870,
+    "animations": 0,
+    "speed": 9.226956985518639e-07,
+    "angularVelocity": 2.4270308601683343e-08,
+    "facing": 0,
+    "gait": 3.3981742432654104e-09,
+    "phase": 32.16376037003079,
+    "collisionCoverage": "cardClips does not test imported triangle meshes"
+  },
+  "errors": [],
+  "noArrowButtons": true,
+  "releaseAndBlurStop": true,
+  "mobileNoOverflow": true
+}

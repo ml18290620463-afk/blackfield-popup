@@ -1,0 +1,2235 @@
+{
+ "tool": "measure.py",
+ "profile": "storybook",
+ "width": 1600,
+ "bands": 10,
+ "deltaE": "2000",
+ "ranges": {
+  "lumaP5": {
+   "min": 0.03,
+   "max": 0.3,
+   "tol": 0.08,
+   "low": "blacks crushed: lift the shadows with the world's shadow tint, nothing pure black",
+   "high": "no darks: the frame looks washed out; deepen contact shadows, add dark accents"
+  },
+  "lumaP50": {
+   "min": 0.3,
+   "max": 0.75,
+   "tol": 0.22,
+   "low": "too dark overall: raise exposure or fill (a dark floor the brief names, black sand or slate, sits lower: judge by eye)",
+   "high": "too bright overall: lower exposure"
+  },
+  "lumaP95": {
+   "min": 0.55,
+   "max": 0.92,
+   "tol": 0.08,
+   "low": "paper whites dim and murky: brighten the key or the cream stock (a dark forest sits ~0.6)",
+   "high": "whites near clipping: lower exposure / bloom"
+  },
+  "clipPct": {
+   "min": null,
+   "max": 1.0,
+   "tol": null,
+   "low": "",
+   "high": "blown pixels: lower exposure / bloom; only small emissive panes may clip"
+  },
+  "satMean": {
+   "min": 0.12,
+   "max": 0.8,
+   "tol": 0.12,
+   "low": "no colour at all: even snow and fog frames keep ~0.15 (accents on every piece, grade saturation ~0.95; colourful briefs land at 0.55-0.75, snow / mist / fog far lower, which is right)",
+   "high": "over-saturated, reads as toy plastic: lower the grade saturation"
+  },
+  "chromaP95": {
+   "min": 25.0,
+   "max": 76.0,
+   "tol": 15.0,
+   "low": "no saturated accents: add one hot accent family from the brief",
+   "high": "neon colours: cap the most saturated inks and lights"
+  },
+  "greenPct": {
+   "min": null,
+   "max": 15.0,
+   "tol": null,
+   "low": "",
+   "high": "saturated, uniform green reads as video-game grass: mute the greens a step greyer and keep the grade's green pull (palettes.md rule 5)"
+  },
+  "shadowWarmth": {
+   "min": 0.06,
+   "max": null,
+   "tol": 0.17,
+   "low": "shadows neutral grey or black: give them the colour of the world (warm umber on warm ground; lilac-blue snow or teal water shadows may WARN here: judge those by eye)",
+   "high": "shadows warmer than the target"
+  },
+  "highlightWarmth": {
+   "min": -0.03,
+   "max": null,
+   "tol": null,
+   "low": "paper white is blue-white: warm the key / white balance to cream",
+   "high": ""
+  },
+  "warmthLR": {
+   "min": -0.1,
+   "max": 0.4,
+   "tol": 0.16,
+   "low": "the key-light side is cooler than the far side (or a large cool print sits there: water, snow; check the key-only frame)",
+   "high": "warm/cool split stronger than wanted: soften the fill colour"
+  },
+  "cornerCentre": {
+   "min": 0.5,
+   "max": 1.2,
+   "tol": null,
+   "low": "corners near black: a heavy vignette or a dark surround; keep the vignette mild (~0.03 by day) and the printed ground past every edge",
+   "high": "corners brighter than the centre: the subject sits in shadow (expected when a bright surround such as snow or a cloud sea frames a darker subject: judge by eye)"
+  },
+  "focusCentre": {
+   "min": 0.25,
+   "max": 0.75,
+   "tol": 0.2,
+   "low": "sharp band sits too high",
+   "high": "sharp band sits too low"
+  },
+  "focusHeight": {
+   "min": 0.35,
+   "max": null,
+   "tol": 0.1,
+   "low": "sharp band too thin, the frame reads as mush: widen the band, soften the ramp",
+   "high": "sharp band wider than the target"
+  },
+  "tiltShift": {
+   "min": null,
+   "max": null,
+   "tol": null,
+   "low": "weaker tilt-shift than the target",
+   "high": "stronger tilt-shift than the target"
+  },
+  "peakBlur": {
+   "min": null,
+   "max": 1.5,
+   "tol": null,
+   "low": "",
+   "high": "even the sharpest band is soft: full-res render, AA, focus distance"
+  },
+  "dofSpread": {
+   "min": 1.8,
+   "max": null,
+   "tol": null,
+   "low": "no depth of field: blur the far (and near) parts so the scene reads miniature",
+   "high": "more blur spread than the target"
+  },
+  "toothRms": {
+   "min": 0.01,
+   "max": 0.025,
+   "tol": 0.007,
+   "low": "no paper tooth (plastic / vector fill): add two-octave fibre to every fill",
+   "high": "noisy (felt, screen grain or compression): calm the fibre"
+  },
+  "flatPct": {
+   "min": null,
+   "max": 70.0,
+   "tol": 15.0,
+   "low": "busier than the target: leave air between clusters",
+   "high": "too much bare flat colour: print pattern inside every piece, add pieces (quiet ground between clusters is right; this flags pieces and ground with no print at all)"
+  },
+  "paletteDE": {
+   "min": null,
+   "max": 9.0,
+   "tol": null,
+   "low": "",
+   "high": "palette drifted from the target: re-tint the clusters with the largest dE"
+  },
+  "printDetail": {
+   "min": 0.06,
+   "max": null,
+   "tol": 0.015,
+   "low": "the pieces print too little: more, smaller motifs in every print, a dark third value",
+   "high": ""
+  },
+  "localContrast": {
+   "min": 0.072,
+   "max": null,
+   "tol": 0.012,
+   "low": "prints and shadows too flat: a dark third value in every print, deeper contact shadows",
+   "high": ""
+  },
+  "barePct": {
+   "min": null,
+   "max": 58.0,
+   "tol": 12.0,
+   "low": "",
+   "high": "the sharp band is too empty: groups of 4-8 different pieces, low fillers between them; open ground on paths, water, clearings"
+  },
+  "paletteWorst": {
+   "min": null,
+   "max": 16.0,
+   "tol": null,
+   "low": "",
+   "high": "a big colour area the target lacks, or a target colour you lack (see list)"
+  },
+  "paletteDE_written": {
+   "min": null,
+   "max": 12.0,
+   "tol": null,
+   "low": "",
+   "high": "frame colours drift from the written palette: re-tint the worst clusters"
+  },
+  "paletteWorst_written": {
+   "min": null,
+   "max": 20.0,
+   "tol": null,
+   "low": "",
+   "high": "a big colour area that no palette colour explains"
+  }
+ },
+ "target": null,
+ "targetPalette": [
+  {
+   "hex": "#E7DED0",
+   "share": 0.0625,
+   "lab": [
+    88.82138651284241,
+    0.7045451543456482,
+    7.954379934772793
+   ]
+  },
+  {
+   "hex": "#D5C8B5",
+   "share": 0.0625,
+   "lab": [
+    81.17702925023387,
+    1.3820753804219543,
+    11.133602498123185
+   ]
+  },
+  {
+   "hex": "#1E2126",
+   "share": 0.0625,
+   "lab": [
+    12.631222471683824,
+    -0.003646246280755716,
+    -3.827089796807781
+   ]
+  },
+  {
+   "hex": "#323740",
+   "share": 0.0625,
+   "lab": [
+    22.93234405769146,
+    0.20897387754822971,
+    -6.3071216050215595
+   ]
+  },
+  {
+   "hex": "#555B66",
+   "share": 0.0625,
+   "lab": [
+    38.503024445439074,
+    0.20834186902915497,
+    -7.092432040654639
+   ]
+  },
+  {
+   "hex": "#C9422C",
+   "share": 0.0625,
+   "lab": [
+    47.623396385224886,
+    52.37578691877881,
+    42.269222161184004
+   ]
+  },
+  {
+   "hex": "#257F8C",
+   "share": 0.0625,
+   "lab": [
+    48.83940279342441,
+    -21.31184828259064,
+    -14.609751860905629
+   ]
+  },
+  {
+   "hex": "#B83A67",
+   "share": 0.0625,
+   "lab": [
+    44.516531424453994,
+    53.993483765114426,
+    2.6294930824629636
+   ]
+  },
+  {
+   "hex": "#D89B28",
+   "share": 0.0625,
+   "lab": [
+    68.16644435849297,
+    13.23411005127262,
+    64.04808285506289
+   ]
+  },
+  {
+   "hex": "#38754A",
+   "share": 0.0625,
+   "lab": [
+    44.314582246787936,
+    -30.175021179798893,
+    17.834334714655142
+   ]
+  },
+  {
+   "hex": "#6E4785",
+   "share": 0.0625,
+   "lab": [
+    36.95784280241254,
+    28.79629732639871,
+    -28.391930964010893
+   ]
+  },
+  {
+   "hex": "#F4ECE1",
+   "share": 0.0625,
+   "lab": [
+    93.73681844639978,
+    0.8312550420423448,
+    6.283152436310591
+   ]
+  },
+  {
+   "hex": "#232024",
+   "share": 0.0625,
+   "lab": [
+    12.720352231136943,
+    2.398300348846874,
+    -2.185635876644759
+   ]
+  },
+  {
+   "hex": "#EFE9DD",
+   "share": 0.0625,
+   "lab": [
+    92.50843617070049,
+    -0.02108890473440095,
+    6.542661209629985
+   ]
+  },
+  {
+   "hex": "#4A3D35",
+   "share": 0.0625,
+   "lab": [
+    26.878331468403935,
+    4.20336451130604,
+    7.046671828117301
+   ]
+  },
+  {
+   "hex": "#B95835",
+   "share": 0.0625,
+   "lab": [
+    48.9503288836448,
+    36.69406985299833,
+    38.12176476723161
+   ]
+  }
+ ],
+ "results": [
+  {
+   "file": "overview.png",
+   "size": [
+    1440,
+    900
+   ],
+   "workSize": [
+    1440,
+    900
+   ],
+   "scale": 1.0,
+   "metrics": {
+    "lumaP5": 0.027,
+    "lumaP50": 0.715,
+    "lumaP95": 0.804,
+    "lumaMean": 0.541,
+    "clipPct": 0.0,
+    "satMean": 0.075,
+    "chromaMean": 2.9,
+    "chromaP95": 6.3,
+    "greenPct": 0.0,
+    "shadowHex": "#0B0C11",
+    "shadowWarmth": -0.15,
+    "shadowLuma": 0.049,
+    "shadowChroma": 2.5,
+    "shadowHue": 280.0,
+    "highlightHex": "#CECBC5",
+    "highlightWarmth": 0.014,
+    "focusCentre": 0.506,
+    "focusHeight": 0.755,
+    "sharpTop": 3.67,
+    "sharpBottom": 2.91,
+    "tiltShift": 3.67,
+    "peakBlur": 0.64,
+    "dofSpread": 2.85,
+    "warmthL": 0.013,
+    "warmthR": -0.001,
+    "warmthLR": 0.014,
+    "lumaLR": 1.106,
+    "cornerCentre": 1.028,
+    "flatPct": 53.9,
+    "toothRms": 0.0116,
+    "printDetail": 0.107,
+    "localContrast": 0.133,
+    "barePct": 33.1,
+    "paletteDE": 7.67,
+    "paletteWorst": 18.91
+   },
+   "blurBands": [
+    4.25,
+    1.97,
+    1.17,
+    0.71,
+    0.64,
+    0.7,
+    0.71,
+    0.99,
+    1.69,
+    3.32
+   ],
+   "edgeBandsPct": [
+    34,
+    73,
+    88,
+    98,
+    100,
+    99,
+    98,
+    87,
+    50,
+    79
+   ],
+   "focusRows": [
+    0.135,
+    0.89
+   ],
+   "palette": [
+    {
+     "hex": "#C8C6C1",
+     "share": 0.424,
+     "lab": [
+      80.0,
+      -0.25,
+      2.87
+     ],
+     "L": 80.0,
+     "C": 2.9,
+     "hue": 95.0
+    },
+    {
+     "hex": "#B3B2AE",
+     "share": 0.2,
+     "lab": [
+      72.45,
+      -0.25,
+      1.94
+     ],
+     "L": 72.5,
+     "C": 2.0,
+     "hue": 97.0
+    },
+    {
+     "hex": "#0B0D12",
+     "share": 0.193,
+     "lab": [
+      3.63,
+      0.41,
+      -2.58
+     ],
+     "L": 3.6,
+     "C": 2.6,
+     "hue": 279.0
+    },
+    {
+     "hex": "#878581",
+     "share": 0.069,
+     "lab": [
+      55.77,
+      -0.07,
+      2.44
+     ],
+     "L": 55.8,
+     "C": 2.4,
+     "hue": 92.0
+    },
+    {
+     "hex": "#23252A",
+     "share": 0.061,
+     "lab": [
+      14.74,
+      0.13,
+      -3.45
+     ],
+     "L": 14.7,
+     "C": 3.5,
+     "hue": 272.0
+    },
+    {
+     "hex": "#555352",
+     "share": 0.049,
+     "lab": [
+      35.39,
+      0.41,
+      0.98
+     ],
+     "L": 35.4,
+     "C": 1.1,
+     "hue": 67.0
+    },
+    {
+     "hex": "#4A1C17",
+     "share": 0.002,
+     "lab": [
+      17.41,
+      21.45,
+      14.41
+     ],
+     "L": 17.4,
+     "C": 25.8,
+     "hue": 34.0
+    },
+    {
+     "hex": "#0D1238",
+     "share": 0.001,
+     "lab": [
+      7.09,
+      12.9,
+      -25.69
+     ],
+     "L": 7.1,
+     "C": 28.7,
+     "hue": 297.0
+    }
+   ],
+   "paletteMatch": {
+    "paletteDE": 7.67,
+    "paletteDE_frameToTarget": 7.67,
+    "paletteDE_targetToFrame": 14.63,
+    "paletteWorst": 18.91,
+    "deltaE": "2000",
+    "written": true,
+    "clusters": [
+     {
+      "hex": "#C8C6C1",
+      "share": 0.424,
+      "nearest": "#D5C8B5",
+      "dE": 6.7
+     },
+     {
+      "hex": "#B3B2AE",
+      "share": 0.2,
+      "nearest": "#D5C8B5",
+      "dE": 9.7
+     },
+     {
+      "hex": "#0B0D12",
+      "share": 0.193,
+      "nearest": "#1E2126",
+      "dE": 5.7
+     },
+     {
+      "hex": "#878581",
+      "share": 0.069,
+      "nearest": "#555B66",
+      "dE": 18.9
+     },
+     {
+      "hex": "#23252A",
+      "share": 0.061,
+      "nearest": "#1E2126",
+      "dE": 1.4
+     },
+     {
+      "hex": "#555352",
+      "share": 0.049,
+      "nearest": "#555B66",
+      "dE": 7.6
+     },
+     {
+      "hex": "#4A1C17",
+      "share": 0.002,
+      "nearest": "#4A3D35",
+      "dE": 15.2
+     },
+     {
+      "hex": "#0D1238",
+      "share": 0.001,
+      "nearest": "#1E2126",
+      "dE": 15.7
+     }
+    ],
+    "targetColours": [
+     {
+      "hex": "#E7DED0",
+      "share": 0.062,
+      "nearest": "#C8C6C1",
+      "dE": 7.2
+     },
+     {
+      "hex": "#D5C8B5",
+      "share": 0.062,
+      "nearest": "#C8C6C1",
+      "dE": 6.7
+     },
+     {
+      "hex": "#1E2126",
+      "share": 0.062,
+      "nearest": "#23252A",
+      "dE": 1.4
+     },
+     {
+      "hex": "#323740",
+      "share": 0.062,
+      "nearest": "#23252A",
+      "dE": 6.1
+     },
+     {
+      "hex": "#555B66",
+      "share": 0.062,
+      "nearest": "#555352",
+      "dE": 7.6
+     },
+     {
+      "hex": "#C9422C",
+      "share": 0.062,
+      "nearest": "#4A1C17",
+      "dE": 27.7
+     },
+     {
+      "hex": "#257F8C",
+      "share": 0.062,
+      "nearest": "#878581",
+      "dE": 21.6
+     },
+     {
+      "hex": "#B83A67",
+      "share": 0.062,
+      "nearest": "#555352",
+      "dE": 26.6
+     },
+     {
+      "hex": "#D89B28",
+      "share": 0.062,
+      "nearest": "#B3B2AE",
+      "dE": 25.6
+     },
+     {
+      "hex": "#38754A",
+      "share": 0.062,
+      "nearest": "#555352",
+      "dE": 24.2
+     },
+     {
+      "hex": "#6E4785",
+      "share": 0.062,
+      "nearest": "#0D1238",
+      "dE": 22.9
+     },
+     {
+      "hex": "#F4ECE1",
+      "share": 0.062,
+      "nearest": "#C8C6C1",
+      "dE": 9.4
+     },
+     {
+      "hex": "#232024",
+      "share": 0.062,
+      "nearest": "#23252A",
+      "dE": 3.8
+     },
+     {
+      "hex": "#EFE9DD",
+      "share": 0.062,
+      "nearest": "#C8C6C1",
+      "dE": 8.7
+     },
+     {
+      "hex": "#4A3D35",
+      "share": 0.062,
+      "nearest": "#555352",
+      "dE": 9.5
+     },
+     {
+      "hex": "#B95835",
+      "share": 0.062,
+      "nearest": "#878581",
+      "dE": 25.1
+     }
+    ]
+   },
+   "profile": "storybook",
+   "checks": [
+    {
+     "metric": "lumaP5",
+     "value": 0.027,
+     "min": 0.03,
+     "max": 0.3,
+     "tol": 0.08,
+     "target": null,
+     "status": "WARN",
+     "note": "below 0.03: blacks crushed: lift the shadows with the world's shadow tint, nothing pure black"
+    },
+    {
+     "metric": "lumaP50",
+     "value": 0.715,
+     "min": 0.3,
+     "max": 0.75,
+     "tol": 0.22,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaP95",
+     "value": 0.804,
+     "min": 0.55,
+     "max": 0.92,
+     "tol": 0.08,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaMean",
+     "value": 0.541,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "clipPct",
+     "value": 0.0,
+     "min": null,
+     "max": 1.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "satMean",
+     "value": 0.075,
+     "min": 0.12,
+     "max": 0.8,
+     "tol": 0.12,
+     "target": null,
+     "status": "WARN",
+     "note": "below 0.12: no colour at all: even snow and fog frames keep ~0.15 (accents on every piece, grade saturation ~0.95; colourful briefs land at 0.55-0.75, snow / mist / fog far lower, which is right)"
+    },
+    {
+     "metric": "chromaMean",
+     "value": 2.9,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "chromaP95",
+     "value": 6.3,
+     "min": 25.0,
+     "max": 76.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "WARN",
+     "note": "below 25: no saturated accents: add one hot accent family from the brief"
+    },
+    {
+     "metric": "greenPct",
+     "value": 0.0,
+     "min": null,
+     "max": 15.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "shadowHex",
+     "value": "#0B0C11",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "shadowWarmth",
+     "value": -0.15,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.17,
+     "target": null,
+     "status": "WARN",
+     "note": "below 0.06: shadows neutral grey or black: give them the colour of the world (warm umber on warm ground; lilac-blue snow or teal water shadows may WARN here: judge those by eye)"
+    },
+    {
+     "metric": "highlightHex",
+     "value": "#CECBC5",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "highlightWarmth",
+     "value": 0.014,
+     "min": -0.03,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "warmthLR",
+     "value": 0.014,
+     "min": -0.1,
+     "max": 0.4,
+     "tol": 0.16,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaLR",
+     "value": 1.106,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "cornerCentre",
+     "value": 1.028,
+     "min": 0.5,
+     "max": 1.2,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "focusCentre",
+     "value": 0.506,
+     "min": 0.25,
+     "max": 0.75,
+     "tol": 0.2,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "focusHeight",
+     "value": 0.755,
+     "min": 0.35,
+     "max": null,
+     "tol": 0.1,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "sharpTop",
+     "value": 3.67,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "sharpBottom",
+     "value": 2.91,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "tiltShift",
+     "value": 3.67,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "peakBlur",
+     "value": 0.64,
+     "min": null,
+     "max": 1.5,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "dofSpread",
+     "value": 2.85,
+     "min": 1.8,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "toothRms",
+     "value": 0.0116,
+     "min": 0.01,
+     "max": 0.025,
+     "tol": 0.007,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "flatPct",
+     "value": 53.9,
+     "min": null,
+     "max": 70.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "printDetail",
+     "value": 0.107,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.015,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "localContrast",
+     "value": 0.133,
+     "min": 0.072,
+     "max": null,
+     "tol": 0.012,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "barePct",
+     "value": 33.1,
+     "min": null,
+     "max": 58.0,
+     "tol": 12.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "paletteDE",
+     "value": 7.67,
+     "min": null,
+     "max": 12.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "paletteWorst",
+     "value": 18.91,
+     "min": null,
+     "max": 20.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "file": "overview.png",
+   "size": [
+    1440,
+    900
+   ],
+   "workSize": [
+    1440,
+    900
+   ],
+   "scale": 1.0,
+   "metrics": {
+    "lumaP5": 0.103,
+    "lumaP50": 0.792,
+    "lumaP95": 0.854,
+    "lumaMean": 0.609,
+    "clipPct": 0.0,
+    "satMean": 0.331,
+    "chromaMean": 17.6,
+    "chromaP95": 33.4,
+    "greenPct": 0.03,
+    "shadowHex": "#242310",
+    "shadowWarmth": 0.241,
+    "shadowLuma": 0.132,
+    "shadowChroma": 13.0,
+    "shadowHue": 102.0,
+    "highlightHex": "#E2D8C2",
+    "highlightWarmth": 0.051,
+    "focusCentre": 0.534,
+    "focusHeight": 0.729,
+    "sharpTop": 3.21,
+    "sharpBottom": 3.11,
+    "tiltShift": 3.21,
+    "peakBlur": 0.58,
+    "dofSpread": 2.78,
+    "warmthL": 0.097,
+    "warmthR": 0.078,
+    "warmthLR": 0.02,
+    "lumaLR": 0.97,
+    "cornerCentre": 0.984,
+    "flatPct": 49.0,
+    "toothRms": 0.0111,
+    "printDetail": 0.115,
+    "localContrast": 0.135,
+    "barePct": 30.3,
+    "paletteDE": 7.87,
+    "paletteWorst": 19.3
+   },
+   "blurBands": [
+    3.57,
+    2.19,
+    1.15,
+    0.61,
+    0.58,
+    0.58,
+    0.85,
+    1.05,
+    1.64,
+    3.46
+   ],
+   "edgeBandsPct": [
+    43,
+    70,
+    87,
+    98,
+    100,
+    99,
+    97,
+    85,
+    48,
+    40
+   ],
+   "focusRows": [
+    0.157,
+    0.887
+   ],
+   "palette": [
+    {
+     "hex": "#DDD0B8",
+     "share": 0.592,
+     "lab": [
+      84.0,
+      0.35,
+      13.54
+     ],
+     "L": 84.0,
+     "C": 13.5,
+     "hue": 89.0
+    },
+    {
+     "hex": "#1F3318",
+     "share": 0.148,
+     "lab": [
+      18.74,
+      -14.07,
+      14.18
+     ],
+     "L": 18.7,
+     "C": 20.0,
+     "hue": 135.0
+    },
+    {
+     "hex": "#AF9D7B",
+     "share": 0.096,
+     "lab": [
+      65.45,
+      1.54,
+      20.24
+     ],
+     "L": 65.5,
+     "C": 20.3,
+     "hue": 86.0
+    },
+    {
+     "hex": "#6B5E3E",
+     "share": 0.056,
+     "lab": [
+      40.34,
+      0.2,
+      20.38
+     ],
+     "L": 40.3,
+     "C": 20.4,
+     "hue": 89.0
+    },
+    {
+     "hex": "#120E07",
+     "share": 0.044,
+     "lab": [
+      4.13,
+      0.18,
+      3.28
+     ],
+     "L": 4.1,
+     "C": 3.3,
+     "hue": 87.0
+    },
+    {
+     "hex": "#4F2019",
+     "share": 0.022,
+     "lab": [
+      19.08,
+      21.57,
+      15.49
+     ],
+     "L": 19.1,
+     "C": 26.6,
+     "hue": 36.0
+    },
+    {
+     "hex": "#8A1509",
+     "share": 0.021,
+     "lab": [
+      29.45,
+      46.85,
+      38.63
+     ],
+     "L": 29.4,
+     "C": 60.7,
+     "hue": 40.0
+    },
+    {
+     "hex": "#974C11",
+     "share": 0.02,
+     "lab": [
+      40.88,
+      27.54,
+      45.2
+     ],
+     "L": 40.9,
+     "C": 52.9,
+     "hue": 59.0
+    }
+   ],
+   "paletteMatch": {
+    "paletteDE": 7.87,
+    "paletteDE_frameToTarget": 7.87,
+    "paletteDE_targetToFrame": 14.66,
+    "paletteWorst": 19.3,
+    "deltaE": "2000",
+    "written": true,
+    "clusters": [
+     {
+      "hex": "#DDD0B8",
+      "share": 0.592,
+      "nearest": "#D5C8B5",
+      "dE": 2.9
+     },
+     {
+      "hex": "#1F3318",
+      "share": 0.148,
+      "nearest": "#1E2126",
+      "dE": 19.3
+     },
+     {
+      "hex": "#AF9D7B",
+      "share": 0.096,
+      "nearest": "#D5C8B5",
+      "dE": 12.9
+     },
+     {
+      "hex": "#6B5E3E",
+      "share": 0.056,
+      "nearest": "#4A3D35",
+      "dE": 15.2
+     },
+     {
+      "hex": "#120E07",
+      "share": 0.044,
+      "nearest": "#232024",
+      "dE": 8.1
+     },
+     {
+      "hex": "#4F2019",
+      "share": 0.022,
+      "nearest": "#4A3D35",
+      "dE": 14.7
+     },
+     {
+      "hex": "#8A1509",
+      "share": 0.021,
+      "nearest": "#C9422C",
+      "dE": 15.8
+     },
+     {
+      "hex": "#974C11",
+      "share": 0.02,
+      "nearest": "#B95835",
+      "dE": 10.8
+     }
+    ],
+    "targetColours": [
+     {
+      "hex": "#E7DED0",
+      "share": 0.062,
+      "nearest": "#DDD0B8",
+      "dE": 4.9
+     },
+     {
+      "hex": "#D5C8B5",
+      "share": 0.062,
+      "nearest": "#DDD0B8",
+      "dE": 2.9
+     },
+     {
+      "hex": "#1E2126",
+      "share": 0.062,
+      "nearest": "#120E07",
+      "dE": 8.5
+     },
+     {
+      "hex": "#323740",
+      "share": 0.062,
+      "nearest": "#120E07",
+      "dE": 15.0
+     },
+     {
+      "hex": "#555B66",
+      "share": 0.062,
+      "nearest": "#6B5E3E",
+      "dE": 20.7
+     },
+     {
+      "hex": "#C9422C",
+      "share": 0.062,
+      "nearest": "#974C11",
+      "dE": 14.8
+     },
+     {
+      "hex": "#257F8C",
+      "share": 0.062,
+      "nearest": "#6B5E3E",
+      "dE": 29.5
+     },
+     {
+      "hex": "#B83A67",
+      "share": 0.062,
+      "nearest": "#8A1509",
+      "dE": 23.8
+     },
+     {
+      "hex": "#D89B28",
+      "share": 0.062,
+      "nearest": "#AF9D7B",
+      "dE": 15.9
+     },
+     {
+      "hex": "#38754A",
+      "share": 0.062,
+      "nearest": "#6B5E3E",
+      "dE": 21.0
+     },
+     {
+      "hex": "#6E4785",
+      "share": 0.062,
+      "nearest": "#4F2019",
+      "dE": 28.7
+     },
+     {
+      "hex": "#F4ECE1",
+      "share": 0.062,
+      "nearest": "#DDD0B8",
+      "dE": 8.0
+     },
+     {
+      "hex": "#232024",
+      "share": 0.062,
+      "nearest": "#120E07",
+      "dE": 8.1
+     },
+     {
+      "hex": "#EFE9DD",
+      "share": 0.062,
+      "nearest": "#DDD0B8",
+      "dE": 7.3
+     },
+     {
+      "hex": "#4A3D35",
+      "share": 0.062,
+      "nearest": "#4F2019",
+      "dE": 14.7
+     },
+     {
+      "hex": "#B95835",
+      "share": 0.062,
+      "nearest": "#974C11",
+      "dE": 10.8
+     }
+    ]
+   },
+   "profile": "storybook",
+   "checks": [
+    {
+     "metric": "lumaP5",
+     "value": 0.103,
+     "min": 0.03,
+     "max": 0.3,
+     "tol": 0.08,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaP50",
+     "value": 0.792,
+     "min": 0.3,
+     "max": 0.75,
+     "tol": 0.22,
+     "target": null,
+     "status": "WARN",
+     "note": "above 0.75: too bright overall: lower exposure"
+    },
+    {
+     "metric": "lumaP95",
+     "value": 0.854,
+     "min": 0.55,
+     "max": 0.92,
+     "tol": 0.08,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaMean",
+     "value": 0.609,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "clipPct",
+     "value": 0.0,
+     "min": null,
+     "max": 1.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "satMean",
+     "value": 0.331,
+     "min": 0.12,
+     "max": 0.8,
+     "tol": 0.12,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "chromaMean",
+     "value": 17.6,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "chromaP95",
+     "value": 33.4,
+     "min": 25.0,
+     "max": 76.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "greenPct",
+     "value": 0.03,
+     "min": null,
+     "max": 15.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "shadowHex",
+     "value": "#242310",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "shadowWarmth",
+     "value": 0.241,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.17,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "highlightHex",
+     "value": "#E2D8C2",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "highlightWarmth",
+     "value": 0.051,
+     "min": -0.03,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "warmthLR",
+     "value": 0.02,
+     "min": -0.1,
+     "max": 0.4,
+     "tol": 0.16,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaLR",
+     "value": 0.97,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "cornerCentre",
+     "value": 0.984,
+     "min": 0.5,
+     "max": 1.2,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "focusCentre",
+     "value": 0.534,
+     "min": 0.25,
+     "max": 0.75,
+     "tol": 0.2,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "focusHeight",
+     "value": 0.729,
+     "min": 0.35,
+     "max": null,
+     "tol": 0.1,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "sharpTop",
+     "value": 3.21,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "sharpBottom",
+     "value": 3.11,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "tiltShift",
+     "value": 3.21,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "peakBlur",
+     "value": 0.58,
+     "min": null,
+     "max": 1.5,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "dofSpread",
+     "value": 2.78,
+     "min": 1.8,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "toothRms",
+     "value": 0.0111,
+     "min": 0.01,
+     "max": 0.025,
+     "tol": 0.007,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "flatPct",
+     "value": 49.0,
+     "min": null,
+     "max": 70.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "printDetail",
+     "value": 0.115,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.015,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "localContrast",
+     "value": 0.135,
+     "min": 0.072,
+     "max": null,
+     "tol": 0.012,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "barePct",
+     "value": 30.3,
+     "min": null,
+     "max": 58.0,
+     "tol": 12.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "paletteDE",
+     "value": 7.87,
+     "min": null,
+     "max": 12.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "paletteWorst",
+     "value": 19.3,
+     "min": null,
+     "max": 20.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "file": "overview.png",
+   "size": [
+    390,
+    844
+   ],
+   "workSize": [
+    900,
+    1948
+   ],
+   "scale": 2.308,
+   "metrics": {
+    "lumaP5": 0.135,
+    "lumaP50": 0.819,
+    "lumaP95": 0.871,
+    "lumaMean": 0.69,
+    "clipPct": 0.03,
+    "satMean": 0.256,
+    "chromaMean": 15.6,
+    "chromaP95": 27.2,
+    "greenPct": 0.01,
+    "shadowHex": "#473921",
+    "shadowWarmth": 0.236,
+    "shadowLuma": 0.229,
+    "shadowChroma": 17.5,
+    "shadowHue": 83.0,
+    "highlightHex": "#E5DBC6",
+    "highlightWarmth": 0.048,
+    "focusCentre": 0.494,
+    "focusHeight": 0.992,
+    "sharpTop": 1.02,
+    "sharpBottom": 1.42,
+    "tiltShift": 1.42,
+    "peakBlur": 0.73,
+    "dofSpread": 4.96,
+    "warmthL": 0.081,
+    "warmthR": 0.068,
+    "warmthLR": 0.014,
+    "lumaLR": 1.013,
+    "cornerCentre": 1.005,
+    "flatPct": 65.0,
+    "toothRms": 0.0091,
+    "printDetail": 0.082,
+    "localContrast": 0.091,
+    "barePct": 52.9,
+    "paletteDE": 6.65,
+    "paletteWorst": 19.38
+   },
+   "blurBands": [
+    0.77,
+    5.04,
+    3.85,
+    1.03,
+    0.73,
+    0.77,
+    1.36,
+    2.37,
+    5.5,
+    1.44
+   ],
+   "edgeBandsPct": [
+    59,
+    59,
+    63,
+    92,
+    100,
+    97,
+    78,
+    37,
+    14,
+    48
+   ],
+   "focusRows": [
+    0.284,
+    0.743
+   ],
+   "palette": [
+    {
+     "hex": "#E0D5BE",
+     "share": 0.638,
+     "lab": [
+      85.47,
+      0.25,
+      12.51
+     ],
+     "L": 85.5,
+     "C": 12.5,
+     "hue": 89.0
+    },
+    {
+     "hex": "#C6B598",
+     "share": 0.12,
+     "lab": [
+      74.45,
+      1.01,
+      17.24
+     ],
+     "L": 74.4,
+     "C": 17.3,
+     "hue": 87.0
+    },
+    {
+     "hex": "#1E3117",
+     "share": 0.066,
+     "lab": [
+      18.1,
+      -14.24,
+      14.5
+     ],
+     "L": 18.1,
+     "C": 20.3,
+     "hue": 134.0
+    },
+    {
+     "hex": "#9B8563",
+     "share": 0.066,
+     "lab": [
+      56.87,
+      3.06,
+      21.38
+     ],
+     "L": 56.9,
+     "C": 21.6,
+     "hue": 82.0
+    },
+    {
+     "hex": "#5C5538",
+     "share": 0.038,
+     "lab": [
+      36.02,
+      -1.77,
+      17.67
+     ],
+     "L": 36.0,
+     "C": 17.8,
+     "hue": 96.0
+    },
+    {
+     "hex": "#121009",
+     "share": 0.031,
+     "lab": [
+      4.77,
+      -0.84,
+      3.6
+     ],
+     "L": 4.8,
+     "C": 3.7,
+     "hue": 103.0
+    },
+    {
+     "hex": "#92300C",
+     "share": 0.022,
+     "lab": [
+      34.52,
+      39.97,
+      41.97
+     ],
+     "L": 34.5,
+     "C": 58.0,
+     "hue": 46.0
+    },
+    {
+     "hex": "#58271B",
+     "share": 0.018,
+     "lab": [
+      22.24,
+      21.75,
+      18.19
+     ],
+     "L": 22.2,
+     "C": 28.4,
+     "hue": 40.0
+    }
+   ],
+   "paletteMatch": {
+    "paletteDE": 6.65,
+    "paletteDE_frameToTarget": 6.65,
+    "paletteDE_targetToFrame": 14.61,
+    "paletteWorst": 19.38,
+    "deltaE": "2000",
+    "written": true,
+    "clusters": [
+     {
+      "hex": "#E0D5BE",
+      "share": 0.638,
+      "nearest": "#D5C8B5",
+      "dE": 3.4
+     },
+     {
+      "hex": "#C6B598",
+      "share": 0.12,
+      "nearest": "#D5C8B5",
+      "dE": 6.1
+     },
+     {
+      "hex": "#1E3117",
+      "share": 0.066,
+      "nearest": "#1E2126",
+      "dE": 19.4
+     },
+     {
+      "hex": "#9B8563",
+      "share": 0.066,
+      "nearest": "#D89B28",
+      "dE": 17.7
+     },
+     {
+      "hex": "#5C5538",
+      "share": 0.038,
+      "nearest": "#4A3D35",
+      "dE": 13.1
+     },
+     {
+      "hex": "#121009",
+      "share": 0.031,
+      "nearest": "#1E2126",
+      "dE": 8.6
+     },
+     {
+      "hex": "#92300C",
+      "share": 0.022,
+      "nearest": "#C9422C",
+      "dE": 12.9
+     },
+     {
+      "hex": "#58271B",
+      "share": 0.018,
+      "nearest": "#4A3D35",
+      "dE": 14.1
+     }
+    ],
+    "targetColours": [
+     {
+      "hex": "#E7DED0",
+      "share": 0.062,
+      "nearest": "#E0D5BE",
+      "dE": 3.9
+     },
+     {
+      "hex": "#D5C8B5",
+      "share": 0.062,
+      "nearest": "#E0D5BE",
+      "dE": 3.4
+     },
+     {
+      "hex": "#1E2126",
+      "share": 0.062,
+      "nearest": "#121009",
+      "dE": 8.6
+     },
+     {
+      "hex": "#323740",
+      "share": 0.062,
+      "nearest": "#121009",
+      "dE": 15.0
+     },
+     {
+      "hex": "#555B66",
+      "share": 0.062,
+      "nearest": "#5C5538",
+      "dE": 20.4
+     },
+     {
+      "hex": "#C9422C",
+      "share": 0.062,
+      "nearest": "#92300C",
+      "dE": 12.9
+     },
+     {
+      "hex": "#257F8C",
+      "share": 0.062,
+      "nearest": "#5C5538",
+      "dE": 29.0
+     },
+     {
+      "hex": "#B83A67",
+      "share": 0.062,
+      "nearest": "#92300C",
+      "dE": 25.5
+     },
+     {
+      "hex": "#D89B28",
+      "share": 0.062,
+      "nearest": "#9B8563",
+      "dE": 17.7
+     },
+     {
+      "hex": "#38754A",
+      "share": 0.062,
+      "nearest": "#5C5538",
+      "dE": 20.0
+     },
+     {
+      "hex": "#6E4785",
+      "share": 0.062,
+      "nearest": "#58271B",
+      "dE": 29.3
+     },
+     {
+      "hex": "#F4ECE1",
+      "share": 0.062,
+      "nearest": "#E0D5BE",
+      "dE": 6.9
+     },
+     {
+      "hex": "#232024",
+      "share": 0.062,
+      "nearest": "#121009",
+      "dE": 8.8
+     },
+     {
+      "hex": "#EFE9DD",
+      "share": 0.062,
+      "nearest": "#E0D5BE",
+      "dE": 6.1
+     },
+     {
+      "hex": "#4A3D35",
+      "share": 0.062,
+      "nearest": "#5C5538",
+      "dE": 13.1
+     },
+     {
+      "hex": "#B95835",
+      "share": 0.062,
+      "nearest": "#92300C",
+      "dE": 13.1
+     }
+    ]
+   },
+   "profile": "storybook",
+   "checks": [
+    {
+     "metric": "lumaP5",
+     "value": 0.135,
+     "min": 0.03,
+     "max": 0.3,
+     "tol": 0.08,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaP50",
+     "value": 0.819,
+     "min": 0.3,
+     "max": 0.75,
+     "tol": 0.22,
+     "target": null,
+     "status": "WARN",
+     "note": "above 0.75: too bright overall: lower exposure"
+    },
+    {
+     "metric": "lumaP95",
+     "value": 0.871,
+     "min": 0.55,
+     "max": 0.92,
+     "tol": 0.08,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaMean",
+     "value": 0.69,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "clipPct",
+     "value": 0.03,
+     "min": null,
+     "max": 1.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "satMean",
+     "value": 0.256,
+     "min": 0.12,
+     "max": 0.8,
+     "tol": 0.12,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "chromaMean",
+     "value": 15.6,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "chromaP95",
+     "value": 27.2,
+     "min": 25.0,
+     "max": 76.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "greenPct",
+     "value": 0.01,
+     "min": null,
+     "max": 15.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "shadowHex",
+     "value": "#473921",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "shadowWarmth",
+     "value": 0.236,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.17,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "highlightHex",
+     "value": "#E5DBC6",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "highlightWarmth",
+     "value": 0.048,
+     "min": -0.03,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "warmthLR",
+     "value": 0.014,
+     "min": -0.1,
+     "max": 0.4,
+     "tol": 0.16,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaLR",
+     "value": 1.013,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "cornerCentre",
+     "value": 1.005,
+     "min": 0.5,
+     "max": 1.2,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "focusCentre",
+     "value": 0.494,
+     "min": 0.25,
+     "max": 0.75,
+     "tol": 0.2,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "focusHeight",
+     "value": 0.992,
+     "min": 0.35,
+     "max": null,
+     "tol": 0.1,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "sharpTop",
+     "value": 1.02,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "sharpBottom",
+     "value": 1.42,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "tiltShift",
+     "value": 1.42,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "peakBlur",
+     "value": 0.73,
+     "min": null,
+     "max": 1.5,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "dofSpread",
+     "value": 4.96,
+     "min": 1.8,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "toothRms",
+     "value": 0.0091,
+     "min": 0.01,
+     "max": 0.025,
+     "tol": 0.007,
+     "target": null,
+     "status": "WARN",
+     "note": "below 0.01: no paper tooth (plastic / vector fill): add two-octave fibre to every fill"
+    },
+    {
+     "metric": "flatPct",
+     "value": 65.0,
+     "min": null,
+     "max": 70.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "printDetail",
+     "value": 0.082,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.015,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "localContrast",
+     "value": 0.091,
+     "min": 0.072,
+     "max": null,
+     "tol": 0.012,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "barePct",
+     "value": 52.9,
+     "min": null,
+     "max": 58.0,
+     "tol": 12.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "paletteDE",
+     "value": 6.65,
+     "min": null,
+     "max": 12.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "paletteWorst",
+     "value": 19.38,
+     "min": null,
+     "max": 20.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    }
+   ]
+  }
+ ]
+}

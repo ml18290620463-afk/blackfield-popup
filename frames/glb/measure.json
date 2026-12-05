@@ -1,0 +1,667 @@
+{
+ "tool": "measure.py",
+ "profile": "storybook",
+ "width": 1600,
+ "bands": 10,
+ "deltaE": "2000",
+ "ranges": {
+  "lumaP5": {
+   "min": 0.03,
+   "max": 0.3,
+   "tol": 0.08,
+   "low": "blacks crushed: lift the shadows with the world's shadow tint, nothing pure black",
+   "high": "no darks: the frame looks washed out; deepen contact shadows, add dark accents"
+  },
+  "lumaP50": {
+   "min": 0.3,
+   "max": 0.75,
+   "tol": 0.22,
+   "low": "too dark overall: raise exposure or fill (a dark floor the brief names, black sand or slate, sits lower: judge by eye)",
+   "high": "too bright overall: lower exposure"
+  },
+  "lumaP95": {
+   "min": 0.55,
+   "max": 0.92,
+   "tol": 0.08,
+   "low": "paper whites dim and murky: brighten the key or the cream stock (a dark forest sits ~0.6)",
+   "high": "whites near clipping: lower exposure / bloom"
+  },
+  "clipPct": {
+   "min": null,
+   "max": 1.0,
+   "tol": null,
+   "low": "",
+   "high": "blown pixels: lower exposure / bloom; only small emissive panes may clip"
+  },
+  "satMean": {
+   "min": 0.12,
+   "max": 0.8,
+   "tol": 0.12,
+   "low": "no colour at all: even snow and fog frames keep ~0.15 (accents on every piece, grade saturation ~0.95; colourful briefs land at 0.55-0.75, snow / mist / fog far lower, which is right)",
+   "high": "over-saturated, reads as toy plastic: lower the grade saturation"
+  },
+  "chromaP95": {
+   "min": 25.0,
+   "max": 76.0,
+   "tol": 15.0,
+   "low": "no saturated accents: add one hot accent family from the brief",
+   "high": "neon colours: cap the most saturated inks and lights"
+  },
+  "greenPct": {
+   "min": null,
+   "max": 15.0,
+   "tol": null,
+   "low": "",
+   "high": "saturated, uniform green reads as video-game grass: mute the greens a step greyer and keep the grade's green pull (palettes.md rule 5)"
+  },
+  "shadowWarmth": {
+   "min": 0.06,
+   "max": null,
+   "tol": 0.17,
+   "low": "shadows neutral grey or black: give them the colour of the world (warm umber on warm ground; lilac-blue snow or teal water shadows may WARN here: judge those by eye)",
+   "high": "shadows warmer than the target"
+  },
+  "highlightWarmth": {
+   "min": -0.03,
+   "max": null,
+   "tol": null,
+   "low": "paper white is blue-white: warm the key / white balance to cream",
+   "high": ""
+  },
+  "warmthLR": {
+   "min": -0.1,
+   "max": 0.4,
+   "tol": 0.16,
+   "low": "the key-light side is cooler than the far side (or a large cool print sits there: water, snow; check the key-only frame)",
+   "high": "warm/cool split stronger than wanted: soften the fill colour"
+  },
+  "cornerCentre": {
+   "min": 0.5,
+   "max": 1.2,
+   "tol": null,
+   "low": "corners near black: a heavy vignette or a dark surround; keep the vignette mild (~0.03 by day) and the printed ground past every edge",
+   "high": "corners brighter than the centre: the subject sits in shadow (expected when a bright surround such as snow or a cloud sea frames a darker subject: judge by eye)"
+  },
+  "focusCentre": {
+   "min": 0.25,
+   "max": 0.75,
+   "tol": 0.2,
+   "low": "sharp band sits too high",
+   "high": "sharp band sits too low"
+  },
+  "focusHeight": {
+   "min": 0.35,
+   "max": null,
+   "tol": 0.1,
+   "low": "sharp band too thin, the frame reads as mush: widen the band, soften the ramp",
+   "high": "sharp band wider than the target"
+  },
+  "tiltShift": {
+   "min": null,
+   "max": null,
+   "tol": null,
+   "low": "weaker tilt-shift than the target",
+   "high": "stronger tilt-shift than the target"
+  },
+  "peakBlur": {
+   "min": null,
+   "max": 1.5,
+   "tol": null,
+   "low": "",
+   "high": "even the sharpest band is soft: full-res render, AA, focus distance"
+  },
+  "dofSpread": {
+   "min": 1.8,
+   "max": null,
+   "tol": null,
+   "low": "no depth of field: blur the far (and near) parts so the scene reads miniature",
+   "high": "more blur spread than the target"
+  },
+  "toothRms": {
+   "min": 0.01,
+   "max": 0.025,
+   "tol": 0.007,
+   "low": "no paper tooth (plastic / vector fill): add two-octave fibre to every fill",
+   "high": "noisy (felt, screen grain or compression): calm the fibre"
+  },
+  "flatPct": {
+   "min": null,
+   "max": 70.0,
+   "tol": 15.0,
+   "low": "busier than the target: leave air between clusters",
+   "high": "too much bare flat colour: print pattern inside every piece, add pieces (quiet ground between clusters is right; this flags pieces and ground with no print at all)"
+  },
+  "paletteDE": {
+   "min": null,
+   "max": 9.0,
+   "tol": null,
+   "low": "",
+   "high": "palette drifted from the target: re-tint the clusters with the largest dE"
+  },
+  "printDetail": {
+   "min": 0.06,
+   "max": null,
+   "tol": 0.015,
+   "low": "the pieces print too little: more, smaller motifs in every print, a dark third value",
+   "high": ""
+  },
+  "localContrast": {
+   "min": 0.072,
+   "max": null,
+   "tol": 0.012,
+   "low": "prints and shadows too flat: a dark third value in every print, deeper contact shadows",
+   "high": ""
+  },
+  "barePct": {
+   "min": null,
+   "max": 58.0,
+   "tol": 12.0,
+   "low": "",
+   "high": "the sharp band is too empty: groups of 4-8 different pieces, low fillers between them; open ground on paths, water, clearings"
+  },
+  "paletteWorst": {
+   "min": null,
+   "max": 16.0,
+   "tol": null,
+   "low": "",
+   "high": "a big colour area the target lacks, or a target colour you lack (see list)"
+  },
+  "paletteDE_written": {
+   "min": null,
+   "max": 12.0,
+   "tol": null,
+   "low": "",
+   "high": "frame colours drift from the written palette: re-tint the worst clusters"
+  },
+  "paletteWorst_written": {
+   "min": null,
+   "max": 20.0,
+   "tol": null,
+   "low": "",
+   "high": "a big colour area that no palette colour explains"
+  }
+ },
+ "target": null,
+ "targetPalette": null,
+ "results": [
+  {
+   "file": "front.png",
+   "size": [
+    1440,
+    900
+   ],
+   "workSize": [
+    1440,
+    900
+   ],
+   "scale": 1.0,
+   "metrics": {
+    "lumaP5": 0.249,
+    "lumaP50": 0.839,
+    "lumaP95": 0.876,
+    "lumaMean": 0.784,
+    "clipPct": 0.0,
+    "satMean": 0.192,
+    "chromaMean": 13.7,
+    "chromaP95": 26.3,
+    "greenPct": 0.0,
+    "shadowHex": "#A27F66",
+    "shadowWarmth": 0.154,
+    "shadowLuma": 0.52,
+    "shadowChroma": 21.3,
+    "shadowHue": 62.0,
+    "highlightHex": "#E8DFCA",
+    "highlightWarmth": 0.045,
+    "focusCentre": 0.568,
+    "focusHeight": 0.95,
+    "sharpTop": 1.28,
+    "sharpBottom": 1.0,
+    "tiltShift": 1.28,
+    "peakBlur": 0.02,
+    "dofSpread": 1.38,
+    "warmthL": 0.052,
+    "warmthR": 0.044,
+    "warmthLR": 0.008,
+    "lumaLR": 1.036,
+    "cornerCentre": 1.304,
+    "flatPct": 92.3,
+    "toothRms": 0.0042,
+    "printDetail": 0.01,
+    "localContrast": 0.019,
+    "barePct": 87.6,
+    "paletteDE": null,
+    "paletteWorst": null
+   },
+   "blurBands": [
+    null,
+    0.79,
+    1.16,
+    0.98,
+    0.86,
+    1.42,
+    1.24,
+    1.1,
+    0.67,
+    0.02
+   ],
+   "edgeBandsPct": [
+    1,
+    29,
+    82,
+    100,
+    97,
+    47,
+    53,
+    79,
+    53,
+    13
+   ],
+   "focusRows": [
+    0.05,
+    1.0
+   ],
+   "palette": [
+    {
+     "hex": "#E2D8C4",
+     "share": 0.808,
+     "lab": [
+      86.65,
+      0.05,
+      11.05
+     ],
+     "L": 86.7,
+     "C": 11.1,
+     "hue": 90.0
+    },
+    {
+     "hex": "#D6C6AB",
+     "share": 0.071,
+     "lab": [
+      80.68,
+      1.13,
+      16.04
+     ],
+     "L": 80.7,
+     "C": 16.1,
+     "hue": 86.0
+    },
+    {
+     "hex": "#B59875",
+     "share": 0.034,
+     "lab": [
+      64.6,
+      5.41,
+      22.49
+     ],
+     "L": 64.6,
+     "C": 23.1,
+     "hue": 76.0
+    },
+    {
+     "hex": "#A72A1C",
+     "share": 0.021,
+     "lab": [
+      37.77,
+      49.92,
+      38.95
+     ],
+     "L": 37.8,
+     "C": 63.3,
+     "hue": 38.0
+    },
+    {
+     "hex": "#2C1205",
+     "share": 0.019,
+     "lab": [
+      8.87,
+      12.02,
+      11.56
+     ],
+     "L": 8.9,
+     "C": 16.7,
+     "hue": 44.0
+    },
+    {
+     "hex": "#473526",
+     "share": 0.018,
+     "lab": [
+      23.78,
+      5.31,
+      12.82
+     ],
+     "L": 23.8,
+     "C": 13.9,
+     "hue": 68.0
+    },
+    {
+     "hex": "#9B6A42",
+     "share": 0.016,
+     "lab": [
+      48.94,
+      15.21,
+      29.76
+     ],
+     "L": 48.9,
+     "C": 33.4,
+     "hue": 63.0
+    },
+    {
+     "hex": "#582912",
+     "share": 0.013,
+     "lab": [
+      22.79,
+      19.81,
+      24.79
+     ],
+     "L": 22.8,
+     "C": 31.7,
+     "hue": 51.0
+    }
+   ],
+   "paletteMatch": null,
+   "profile": "storybook",
+   "checks": [
+    {
+     "metric": "lumaP5",
+     "value": 0.249,
+     "min": 0.03,
+     "max": 0.3,
+     "tol": 0.08,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaP50",
+     "value": 0.839,
+     "min": 0.3,
+     "max": 0.75,
+     "tol": 0.22,
+     "target": null,
+     "status": "WARN",
+     "note": "above 0.75: too bright overall: lower exposure"
+    },
+    {
+     "metric": "lumaP95",
+     "value": 0.876,
+     "min": 0.55,
+     "max": 0.92,
+     "tol": 0.08,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaMean",
+     "value": 0.784,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "clipPct",
+     "value": 0.0,
+     "min": null,
+     "max": 1.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "satMean",
+     "value": 0.192,
+     "min": 0.12,
+     "max": 0.8,
+     "tol": 0.12,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "chromaMean",
+     "value": 13.7,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "chromaP95",
+     "value": 26.3,
+     "min": 25.0,
+     "max": 76.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "greenPct",
+     "value": 0.0,
+     "min": null,
+     "max": 15.0,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "shadowHex",
+     "value": "#A27F66",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "shadowWarmth",
+     "value": 0.154,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.17,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "highlightHex",
+     "value": "#E8DFCA",
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "highlightWarmth",
+     "value": 0.045,
+     "min": -0.03,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "warmthLR",
+     "value": 0.008,
+     "min": -0.1,
+     "max": 0.4,
+     "tol": 0.16,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "lumaLR",
+     "value": 1.036,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "cornerCentre",
+     "value": 1.304,
+     "min": 0.5,
+     "max": 1.2,
+     "tol": null,
+     "target": null,
+     "status": "WARN",
+     "note": "above 1.2: corners brighter than the centre: the subject sits in shadow (expected when a bright surround such as snow or a cloud sea frames a darker subject: judge by eye)"
+    },
+    {
+     "metric": "focusCentre",
+     "value": 0.568,
+     "min": 0.25,
+     "max": 0.75,
+     "tol": 0.2,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "focusHeight",
+     "value": 0.95,
+     "min": 0.35,
+     "max": null,
+     "tol": 0.1,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "sharpTop",
+     "value": 1.28,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "sharpBottom",
+     "value": 1.0,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "tiltShift",
+     "value": 1.28,
+     "min": null,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "peakBlur",
+     "value": 0.02,
+     "min": null,
+     "max": 1.5,
+     "tol": null,
+     "target": null,
+     "status": "PASS",
+     "note": ""
+    },
+    {
+     "metric": "dofSpread",
+     "value": 1.38,
+     "min": 1.8,
+     "max": null,
+     "tol": null,
+     "target": null,
+     "status": "WARN",
+     "note": "below 1.8: no depth of field: blur the far (and near) parts so the scene reads miniature"
+    },
+    {
+     "metric": "toothRms",
+     "value": 0.0042,
+     "min": 0.01,
+     "max": 0.025,
+     "tol": 0.007,
+     "target": null,
+     "status": "WARN",
+     "note": "below 0.01: no paper tooth (plastic / vector fill): add two-octave fibre to every fill"
+    },
+    {
+     "metric": "flatPct",
+     "value": 92.3,
+     "min": null,
+     "max": 70.0,
+     "tol": 15.0,
+     "target": null,
+     "status": "WARN",
+     "note": "above 70: too much bare flat colour: print pattern inside every piece, add pieces (quiet ground between clusters is right; this flags pieces and ground with no print at all)"
+    },
+    {
+     "metric": "printDetail",
+     "value": 0.01,
+     "min": 0.06,
+     "max": null,
+     "tol": 0.015,
+     "target": null,
+     "status": "WARN",
+     "note": "below 0.06: the pieces print too little: more, smaller motifs in every print, a dark third value"
+    },
+    {
+     "metric": "localContrast",
+     "value": 0.019,
+     "min": 0.072,
+     "max": null,
+     "tol": 0.012,
+     "target": null,
+     "status": "WARN",
+     "note": "below 0.072: prints and shadows too flat: a dark third value in every print, deeper contact shadows"
+    },
+    {
+     "metric": "barePct",
+     "value": 87.6,
+     "min": null,
+     "max": 58.0,
+     "tol": 12.0,
+     "target": null,
+     "status": "WARN",
+     "note": "above 58: the sharp band is too empty: groups of 4-8 different pieces, low fillers between them; open ground on paths, water, clearings"
+    },
+    {
+     "metric": "paletteDE",
+     "value": null,
+     "min": null,
+     "max": 9.0,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    },
+    {
+     "metric": "paletteWorst",
+     "value": null,
+     "min": null,
+     "max": 16.0,
+     "tol": null,
+     "target": null,
+     "status": "info",
+     "note": ""
+    }
+   ]
+  }
+ ]
+}

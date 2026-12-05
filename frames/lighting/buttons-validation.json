@@ -1,0 +1,40 @@
+{
+  "errors": [],
+  "routeToggle": true,
+  "manualTurnStopsRoute": true,
+  "cameraHalfTurn": true,
+  "soundToggle": true,
+  "macroExit": true,
+  "mobileBounds": [
+    {
+      "id": "edge-walk",
+      "x": 79,
+      "right": 123
+    },
+    {
+      "id": "square-walk",
+      "x": 128,
+      "right": 172
+    },
+    {
+      "id": "hero-turn",
+      "x": 182,
+      "right": 226
+    },
+    {
+      "id": "turn",
+      "x": 231,
+      "right": 275
+    },
+    {
+      "id": "sound",
+      "x": 285,
+      "right": 329
+    },
+    {
+      "id": "close",
+      "x": 334,
+      "right": 378
+    }
+  ]
+}

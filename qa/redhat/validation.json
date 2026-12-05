@@ -1,0 +1,135 @@
+{
+  "front": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "side": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "back": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "walk-1": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 6.202514614742968,
+      "angularVelocity": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "walk-2": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 6.086728600698567,
+      "angularVelocity": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "turn": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 0.008203654231575272,
+      "angularVelocity": 1.838843273099219,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "turnSweep": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "field-0": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "field-180": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    }
+  },
+  "errors": []
+}

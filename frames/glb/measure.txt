@@ -1,0 +1,35 @@
+== front.png  1440x900 (measured at 1440x900)
+   metric          value     gate                     status note
+   lumaP5          0.249     0.03 .. 0.3              PASS
+   lumaP50         0.839     0.3 .. 0.75              WARN   above 0.75: too bright overall: lower exposure
+   lumaP95         0.876     0.55 .. 0.92             PASS
+   lumaMean        0.784     -                        info
+   clipPct         0.00      <= 1                     PASS
+   satMean         0.192     0.12 .. 0.8              PASS
+   chromaMean      13.7      -                        info
+   chromaP95       26.3      25 .. 76                 PASS
+   greenPct        0.00      <= 15                    PASS
+   shadowHex       #A27F66   -                        info
+   shadowWarmth    0.154     >= 0.06                  PASS
+   highlightHex    #E8DFCA   -                        info
+   highlightWarmth 0.045     >= -0.03                 PASS
+   warmthLR        0.008     -0.1 .. 0.4              PASS
+   lumaLR          1.04      -                        info
+   cornerCentre    1.30      0.5 .. 1.2               WARN   above 1.2: corners brighter than the centre: the subject sits in shadow (expected when a bright surround such as snow or a cloud sea frames a darker subject: judge by eye)
+   focusCentre     0.57      0.25 .. 0.75             PASS
+   focusHeight     0.95      >= 0.35                  PASS
+   sharpTop        1.28      -                        info
+   sharpBottom     1.00      -                        info
+   tiltShift       1.28      -                        info
+   peakBlur        0.02      <= 1.5                   PASS
+   dofSpread       1.38      >= 1.8                   WARN   below 1.8: no depth of field: blur the far (and near) parts so the scene reads miniature
+   toothRms        0.0042    0.01 .. 0.025            WARN   below 0.01: no paper tooth (plastic / vector fill): add two-octave fibre to every fill
+   flatPct         92.3      <= 70                    WARN   above 70: too much bare flat colour: print pattern inside every piece, add pieces (quiet ground between clusters is right; this flags pieces and ground with no print at all)
+   printDetail     0.010     >= 0.06                  WARN   below 0.06: the pieces print too little: more, smaller motifs in every print, a dark third value
+   localContrast   0.019     >= 0.072                 WARN   below 0.072: prints and shadows too flat: a dark third value in every print, deeper contact shadows
+   barePct         87.6      <= 58                    WARN   above 58: the sharp band is too empty: groups of 4-8 different pieces, low fillers between them; open ground on paths, water, clearings
+   blur per band, top->bottom (px at 1440 wide): -- 0.8 1.2 1.0 0.9 1.4 1.2 1.1 0.7 0.0
+   edge energy per band, top->bottom (% of max): 1 29 82 100 97 47 53 79 53 13
+   palette: #E2D8C4 81%  #D6C6AB 7%  #B59875 3%  #A72A1C 2%  #2C1205 2%  #473526 2%  #9B6A42 2%  #582912 1%
+   => 12 PASS, 8 WARN (lumaP50, cornerCentre, dofSpread, toothRms, flatPct, printDetail, localContrast, barePct). Gates are starting points, not proof: look at the image.
+

@@ -1,0 +1,14 @@
+{
+  "before": {
+    "meanMs": 29.131092436974793,
+    "p95Ms": 66.70000000000073,
+    "frames": 119
+  },
+  "compressed": {
+    "meanMs": 26.189915966386557,
+    "p95Ms": 66.69999999999982,
+    "frames": 119
+  },
+  "errors": [],
+  "scope": "Desktop headless Chrome diagnostic only; not mobile or platform acceptance"
+}

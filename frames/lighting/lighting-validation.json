@@ -1,0 +1,164 @@
+{
+  "color-before": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "facing": 0,
+      "gait": 0,
+      "phase": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    },
+    "lighting": {
+      "heading": 0,
+      "phase": 1.2999999999999998,
+      "key": "#d3e7d0",
+      "fill": "#fcd9af"
+    }
+  },
+  "color-after-turn": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 8.22287127758895e-21,
+      "angularVelocity": 9.152558527365176e-05,
+      "facing": 3.141592653589793,
+      "gait": 0,
+      "phase": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    },
+    "lighting": {
+      "heading": 3.1251662833798957,
+      "phase": 3.28954264793615,
+      "key": "#e2cae8",
+      "fill": "#c3d9ec"
+    }
+  },
+  "black-panorama": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "facing": 0,
+      "gait": 0,
+      "phase": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    },
+    "lighting": {
+      "heading": 0,
+      "phase": 0,
+      "key": "#b8d8ff",
+      "fill": "#d5c9f2"
+    }
+  },
+  "side-panorama": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 3.9894509502209754e-12,
+      "angularVelocity": 0,
+      "facing": 0,
+      "gait": 0,
+      "phase": 0,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    },
+    "lighting": {
+      "heading": 0,
+      "phase": 0.6500000000000004,
+      "key": "#c1e4e3",
+      "fill": "#f4dac3"
+    }
+  },
+  "walk-forward": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 6.709845215720438,
+      "angularVelocity": 0,
+      "facing": 0,
+      "gait": 0.9999991684712809,
+      "phase": 42.73019387492601,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    },
+    "lighting": {
+      "heading": 0,
+      "phase": 1.2999999999999998,
+      "key": "#d3e7d0",
+      "fill": "#fcd9af"
+    }
+  },
+  "walk-backward": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 6.088832585615168,
+      "angularVelocity": 0.002647103429621843,
+      "facing": 0,
+      "gait": 0.9999999999993086,
+      "phase": 85.72603086770015,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    },
+    "lighting": {
+      "heading": 3.0639229922900335,
+      "phase": 3.25055395790348,
+      "key": "#e6cae4",
+      "fill": "#c4dae9"
+    }
+  },
+  "mobile": {
+    "clips": [],
+    "hero": {
+      "source": "assets/hero/hero.glb",
+      "height": 3.6,
+      "ground": 0,
+      "meshes": 1,
+      "vertices": 274176,
+      "animations": 0,
+      "speed": 6.088832585615168,
+      "angularVelocity": 0.002647103429621843,
+      "facing": 0,
+      "gait": 0.9999999999993086,
+      "phase": 85.72603086770015,
+      "collisionCoverage": "cardClips does not test imported triangle meshes"
+    },
+    "lighting": {
+      "heading": 3.0639229922900335,
+      "phase": 3.25055395790348,
+      "key": "#e6cae4",
+      "fill": "#c4dae9"
+    }
+  },
+  "errors": []
+}

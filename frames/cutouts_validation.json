@@ -1,0 +1,161 @@
+{
+  "source": "/Users/leeyto/Desktop/blackfield-refs",
+  "method": "connected silhouette ownership; continuous white-distance alpha; inverse white matte",
+  "assets": [
+    {
+      "id": 1,
+      "alpha_identical": true,
+      "foreground_pixels": 71535,
+      "translucent_pixels": 23287
+    },
+    {
+      "id": 2,
+      "alpha_identical": true,
+      "foreground_pixels": 65301,
+      "translucent_pixels": 17261
+    },
+    {
+      "id": 3,
+      "alpha_identical": true,
+      "foreground_pixels": 34861,
+      "translucent_pixels": 21648
+    },
+    {
+      "id": 4,
+      "alpha_identical": true,
+      "foreground_pixels": 40751,
+      "translucent_pixels": 16415
+    },
+    {
+      "id": 5,
+      "alpha_identical": true,
+      "foreground_pixels": 30348,
+      "translucent_pixels": 11837
+    },
+    {
+      "id": 6,
+      "alpha_identical": true,
+      "foreground_pixels": 72429,
+      "translucent_pixels": 22412
+    },
+    {
+      "id": 7,
+      "alpha_identical": true,
+      "foreground_pixels": 60198,
+      "translucent_pixels": 24525
+    },
+    {
+      "id": 8,
+      "alpha_identical": true,
+      "foreground_pixels": 39995,
+      "translucent_pixels": 19971
+    },
+    {
+      "id": 9,
+      "alpha_identical": true,
+      "foreground_pixels": 50726,
+      "translucent_pixels": 11247
+    },
+    {
+      "id": 10,
+      "alpha_identical": true,
+      "foreground_pixels": 76930,
+      "translucent_pixels": 13486
+    },
+    {
+      "id": 11,
+      "alpha_identical": true,
+      "foreground_pixels": 45204,
+      "translucent_pixels": 18490
+    },
+    {
+      "id": 12,
+      "alpha_identical": true,
+      "foreground_pixels": 79531,
+      "translucent_pixels": 31109
+    },
+    {
+      "id": 13,
+      "alpha_identical": true,
+      "foreground_pixels": 76437,
+      "translucent_pixels": 37030
+    },
+    {
+      "id": 14,
+      "alpha_identical": true,
+      "foreground_pixels": 49975,
+      "translucent_pixels": 28422
+    },
+    {
+      "id": 15,
+      "alpha_identical": true,
+      "foreground_pixels": 60207,
+      "translucent_pixels": 15434
+    },
+    {
+      "id": 16,
+      "alpha_identical": true,
+      "foreground_pixels": 67325,
+      "translucent_pixels": 20842
+    },
+    {
+      "id": 17,
+      "alpha_identical": true,
+      "foreground_pixels": 56664,
+      "translucent_pixels": 13543
+    },
+    {
+      "id": 18,
+      "alpha_identical": true,
+      "foreground_pixels": 34677,
+      "translucent_pixels": 12224
+    },
+    {
+      "id": 19,
+      "alpha_identical": true,
+      "foreground_pixels": 54991,
+      "translucent_pixels": 12944
+    },
+    {
+      "id": 20,
+      "alpha_identical": true,
+      "foreground_pixels": 75682,
+      "translucent_pixels": 18859
+    },
+    {
+      "id": 21,
+      "alpha_identical": true,
+      "foreground_pixels": 47182,
+      "translucent_pixels": 13819
+    },
+    {
+      "id": 22,
+      "alpha_identical": true,
+      "foreground_pixels": 59962,
+      "translucent_pixels": 25192
+    },
+    {
+      "id": 23,
+      "alpha_identical": true,
+      "foreground_pixels": 64587,
+      "translucent_pixels": 31763
+    },
+    {
+      "id": 24,
+      "alpha_identical": true,
+      "foreground_pixels": 64137,
+      "translucent_pixels": 15041
+    }
+  ],
+  "visual_review": {
+    "status": "reviewed_with_limitations",
+    "observations": [
+      "24 species separated; no obvious ground shadow or neighbouring plant fragments at contact-sheet scale",
+      "08 and 19 bases clean; 13 and 14 isolated; 11 pale enclosed petals protected; 15 and 24 pale areas retained"
+    ],
+    "limitations": [
+      "JPEG white-matte extraction has no ground-truth alpha; cannot certify lossless recovery",
+      "Some fine pale edge flecks remain visible on dark backgrounds; not certified zero fringe at every pixel"
+    ]
+  }
+}

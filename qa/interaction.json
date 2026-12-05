@@ -1,0 +1,12 @@
+{
+  "angle": 3.141592653589793,
+  "continuity": {
+    "ok": true,
+    "issues": [],
+    "jumps": []
+  },
+  "clips": [],
+  "plants": 300,
+  "errors": [],
+  "overflow": false
+}

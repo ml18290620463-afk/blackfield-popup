@@ -1,0 +1,26 @@
+{
+ "sheet": "/Users/leeyto/Documents/Codex/2026-12-05/codex-add-dir-users-leeyto-agents/outputs/blackfield-popup/frames/glb/reference-comparison.png",
+ "blind": false,
+ "seed": 2079970815,
+ "reference": "REF hero-sheet-views",
+ "labels": {
+  "REF hero-sheet-views": "/Users/leeyto/Desktop/blackfield-refs/hero-sheet-views.jpg",
+  "three-views": "/Users/leeyto/Documents/Codex/2026-12-05/codex-add-dir-users-leeyto-agents/outputs/blackfield-popup/frames/glb/three-views.png"
+ },
+ "order": [
+  {
+   "label": "REF hero-sheet-views",
+   "file": "/Users/leeyto/Desktop/blackfield-refs/hero-sheet-views.jpg",
+   "role": "reference",
+   "sha256": "aadd3e56c8fa5af6957bfa2d0695e365511fe187c5af28c792da5f6ee6c48f28"
+  },
+  {
+   "label": "three-views",
+   "file": "/Users/leeyto/Documents/Codex/2026-12-05/codex-add-dir-users-leeyto-agents/outputs/blackfield-popup/frames/glb/three-views.png",
+   "role": "candidate",
+   "sha256": "ed987cbe0db98825cda068f7e16e675110acde8b689480a58b45d497ab0372cd"
+  }
+ ],
+ "panelHeight": 650,
+ "crops": []
+}

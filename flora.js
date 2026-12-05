@@ -1,0 +1,51 @@
+import * as THREE from 'three';
+import {imageCard} from './lib/paperkit-3d.js';
+export const floraReveal={value:0};
+export async function loadFlora(paper){
+ const manifest=await fetch('./assets/flora/manifest.json').then(r=>r.json());
+ const loader=new THREE.ImageLoader();
+ return Promise.all(manifest.map(async rec=>{
+  const id=String(rec.id).padStart(2,'0');
+  const [black,color]=await Promise.all(['black','color'].map(k=>loader.loadAsync(`./assets/flora/${k}_${id}.webp`)));
+  return doubleSidedImageCard(black,color,rec,paper);
+ }));
+}
+export function doubleSidedImageCard(black,color,rec,paper){
+ const height=4.3,thickness=height*.018,width=height*rec.width/rec.height;
+ const card=imageCard(black,{height,thickness,paper,back:color,alphaTest:.035,tooth:0,contact:0,rim:0});
+ const slab=card.children[0],front=slab.children[0],back=slab.children[1];
+ slab.remove(...slab.children.slice(2));
+ const tex=new THREE.Texture(color);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;back.material.map=tex;
+ for(const mesh of [front,back]){mesh.receiveShadow=false;mesh.material.side=THREE.FrontSide;mesh.material.normalScale?.set(.04,.04);mesh.material.alphaToCoverage=true;mesh.material.needsUpdate=true;}
+ // Both original images share exact alpha; reveal color continuously without changing geometry.
+ const blackTex=front.material.map;
+ for(const mesh of [front,back]){
+  const mat=mesh.material,base=mat.onBeforeCompile;
+  mat.onBeforeCompile=shader=>{
+   base(shader);
+   shader.uniforms.uFloraReveal=floraReveal;
+   shader.uniforms.uOriginalColor={value:tex};
+   shader.uniforms.uOriginalBlack={value:blackTex};
+   shader.fragmentShader='uniform float uFloraReveal; uniform sampler2D uOriginalColor; uniform sampler2D uOriginalBlack;\n'+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+    vec4 ink=texture2D(uOriginalBlack,vMapUv);
+    vec4 art=texture2D(uOriginalColor,vMapUv);
+    diffuseColor *= mix(ink,art,uFloraReveal);
+   #endif`);
+  };
+  mat.customProgramCacheKey=()=> 'flora-direction-reveal-v1';
+ }
+ // Closed contour walls include internal cut holes, with no crossed billboards.
+ const positions=[];
+ const point=(p,z)=>[(p[0]/rec.width-.5)*width,(1-p[1]/rec.height)*height,z];
+ for(const contour of rec.contours)for(let i=0;i<contour.length;i++){
+  const p=contour[i],q=contour[(i+1)%contour.length];
+  const a=point(p,-thickness/2),b=point(q,-thickness/2),c=point(q,thickness/2),d=point(p,thickness/2);
+  positions.push(...a,...b,...c,...a,...c,...d);
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
+ const edge=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#594636',side:THREE.DoubleSide}));edge.castShadow=true;edge.receiveShadow=false;card.add(edge);
+ // Matte transmission approximation brightens thin artwork without exposing the other face.
+ back.material.emissiveMap=tex;back.material.emissive.set('#b7a58b');back.material.emissiveIntensity=0;
+ card.name=`flora-${rec.id}`;card.userData.species=rec.id;return card;
+}
