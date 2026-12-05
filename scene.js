@@ -126,12 +126,15 @@ window.addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat)girl?.turn(c
 document.querySelector('#close').onclick=()=>{macro=null;document.querySelector('#close').hidden=true;};
 const dustGeo=new THREE.BufferGeometry(),dustArray=new Float32Array(42);for(let i=0;i<42;i++)dustArray[i]=(rng()-.5)*18;dustGeo.setAttribute('position',new THREE.BufferAttribute(dustArray,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:'#F4ECE1',size:.035,transparent:true,opacity:.3}));H.scene.add(dust);
 const moths=[];if(!TEST)for(let i=0;i<3;i++){const m=new THREE.Group();for(let side of [-1,1]){const wing=makeCard([[0,0],[side*.23,.11],[side*.18,.28]],{paper:H.paper,paint:P=>P.fill('#D89B28'),thickness:.018,edgeWidth:.005});wing.rotation.y=side*.6;m.add(wing);}H.scene.add(m);moths.push(m);}
+let framingScale=1;
 H.setCameraController((time,dt,{camera,target,fitShadow,lights})=>{
  if(time<clock){footprintPos=null;footprintDistance=0;}clock=time;girl?.update(time,dt,H.hero);if(H.hero){const p=H.hero.group.position;if(footprintPos){footprintDistance+=p.distanceTo(footprintPos);if(footprintDistance>.65){stampSand(p.x-groundSheet.position.x,p.z-groundSheet.position.z,H.hero.group.rotation.y,footprintSide++%2);groundSheet.material.map.needsUpdate=true;footprintDistance=0;}}footprintPos=p.clone();}if(turning){angle=turning.from+Math.PI*glide(time-turning.start);if(time-turning.start>=2.2)turning=null;}
  macroBlend+=(Number(!!macro)-macroBlend)*(1-Math.exp(-dt*4));
  const hp=H.hero?.group.position||new THREE.Vector3();const mt=macro?new THREE.Vector3(macro.x,2.7,macro.z):new THREE.Vector3(hp.x,Q.has('hero')?1.8:1.5,hp.z);
  if(Q.has('hero'))target.copy(mt);else target.lerp(mt,1-Math.exp(-dt*5));if(TEST&&!macro)target.set(0,1.8,0);
- const dist=Q.has('hero')?10:TEST?38*(1-macroBlend)+16*macroBlend:48*(1-macroBlend)+12*macroBlend;
+ const landscapePhone=matchMedia('(orientation:landscape) and (max-height:600px) and (pointer:coarse)').matches;
+ framingScale+=((landscapePhone?.84:1)-framingScale)*(1-Math.exp(-dt*5));
+ const dist=Q.has('hero')?10:TEST?38*(1-macroBlend)+16*macroBlend:48*framingScale*(1-macroBlend)+12*macroBlend;
  camera.position.fromArray(polarCameraPos({target:target.toArray(),azim:angle,pitchDeg:Q.has('hero')?7:32-11*macroBlend,dist,drift:0}));camera.lookAt(target);fitShadow(lights,target);
  const mood=(1-Math.cos(angle))/2;if(edgeWalk){
   let dest;

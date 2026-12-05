@@ -20,3 +20,13 @@ button:active{transform:translateY(1px)}
 @media(max-width:600px){.pad{left:18px;bottom:94px;width:104px;height:104px}.pad-knob{left:32px;top:32px}footer{bottom:calc(20px + env(safe-area-inset-bottom,0px))}.pad{bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
 
 #startup{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);width:64px;height:64px;padding:14px;border:1px solid #9d816440;border-radius:50%;background:#e7ded0e8;color:#80664e;z-index:20}#startup[hidden]{display:none}#startup svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;animation:startup-spin 1.8s linear infinite}#startup circle{opacity:.18}#startup .retry-tip{display:none}#startup.retry svg{animation:none}#startup.retry .retry-tip{display:block}body[data-loading] footer,body[data-loading] .pad{pointer-events:none;opacity:.4}@keyframes startup-spin{to{transform:rotate(360deg)}}
+
+/* Landscape phone: two thumb zones, unobstructed center, notch-safe edges. */
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse){
+ footer{left:auto;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:block;pointer-events:none}
+ footer nav{display:grid;grid-template-columns:repeat(3,46px);gap:8px;pointer-events:auto}
+ nav button{width:46px;height:46px;padding:11px;border-radius:50%}
+ nav #hero-turn,nav #sound{margin-left:0}
+ .pad{left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:104px;height:104px}
+ .pad-knob{left:32px;top:32px}
+}
