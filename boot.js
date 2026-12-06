@@ -66,7 +66,7 @@
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
   var script = document.createElement('script');
-  script.src = './app.js?v=overview-11';
+  script.src = './app.js?v=clarity-12';
   script.onerror = function () { fail('Scene script download failed'); };
   document.body.appendChild(script);
 }());

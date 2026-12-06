@@ -24,8 +24,8 @@ button:active{transform:translateY(1px)}
 /* Live 3D gallery entrance. Typography never substitutes for the scene. */
 html,body{background:#EFE7DA}
 #cover{position:fixed;inset:0;z-index:30;touch-action:none;transition:opacity .45s ease}
-.entry-title{position:absolute;top:23%;left:5%;width:90%;text-align:center;color:#1E2126;isolation:isolate}
-.entry-title:before{content:"";position:absolute;inset:-65px -5%;z-index:-1;background:radial-gradient(ellipse,#efe7dae8 0%,#efe7da95 40%,transparent 72%);pointer-events:none}
+.entry-title{position:absolute;top:23%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;color:#1E2126;isolation:isolate}
+.entry-title:before{content:"";position:absolute;inset:-24px -28px;z-index:-1;background:radial-gradient(ellipse,#efe7da66 0%,#efe7da22 40%,transparent 72%);pointer-events:none}
 .entry-title h2{font:normal clamp(25px,3.4vw,48px)/1.5 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin:0;white-space:nowrap}
 .entry-title p{font:clamp(12px,1.3vw,18px)/1.8 "Songti SC",serif;letter-spacing:.18em;color:#3A3E45;margin:12px 0}
 .entry-rule{position:relative;width:56%;max-width:360px;height:1px;margin:14px auto;background:linear-gradient(90deg,transparent,#b8362e55,transparent)}

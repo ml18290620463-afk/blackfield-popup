@@ -873,9 +873,9 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       renderer.setSize(b.w, b.h, false);
       Object.assign(el.style, { position: 'absolute', width: b.cw + 'px', height: b.ch + 'px', left: (innerWidth - b.cw) / 2 + 'px', top: (innerHeight - b.ch) / 2 + 'px' });
       const L = lensFor(b.w / b.h), shape = Math.abs(L.aspect - LENS.aspect) > 1e-3;
-      LENS = L; camera.aspect = L.aspect; camera.fov = L.fovY; camera.updateProjectionMatrix();
+      LENS = L; camera.aspect = L.aspect; if (!H.cameraController) camera.fov = L.fovY; camera.updateProjectionMatrix();
       [FO[0], FO[1]] = followFor(L);
-      if (shape) { TARGET0.copy(aimed(L)); if (!moved && !looking) { target.copy(TARGET0); placeCamera(view.yaw, view.pitch); } }
+      if (shape) { TARGET0.copy(aimed(L)); if (!H.cameraController && !moved && !looking) { target.copy(TARGET0); placeCamera(view.yaw, view.pitch); } }
       post.setSize(b.w, b.h); post.bandScale = 1 / L.tall; post.magnify = L.mag;
       Object.assign(frame, { w: b.w, h: b.h, aspect: L.aspect, fovY: L.fovY, wide: L.wide, tall: L.tall, lat: L.lat, mag: L.mag });
       drawSafe(b);

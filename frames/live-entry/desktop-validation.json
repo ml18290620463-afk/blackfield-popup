@@ -1,0 +1,89 @@
+{
+  "errors": [],
+  "checks": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "guard": false,
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900
+      },
+      "entry": {
+        "progress": 1,
+        "camera": [
+          0,
+          10,
+          18
+        ]
+      }
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "guard": false,
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080
+      },
+      "entry": {
+        "progress": 1,
+        "camera": [
+          0,
+          10,
+          18
+        ]
+      }
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "guard": false,
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 1366,
+        "height": 768
+      },
+      "entry": {
+        "progress": 1,
+        "camera": [
+          0,
+          10,
+          18
+        ]
+      }
+    },
+    {
+      "viewport": [
+        800,
+        500
+      ],
+      "guard": false,
+      "canvas": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 500
+      },
+      "entry": {
+        "progress": 1,
+        "camera": [
+          0,
+          10,
+          18
+        ]
+      }
+    }
+  ]
+}

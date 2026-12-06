@@ -39,13 +39,13 @@ import {createHarness} from './harness.js';
 export async function startScene(){
 const Q=new URLSearchParams(location.search), TEST=Q.has('test');
 const colors=['#C9422C','#257F8C','#B83A67','#D89B28','#38754A','#6E4785'];
-const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:1.15,skyIntensity:.85,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.62,ramp:.30,maxBlur:4,nearGain:.65,farGain:.55,depthWeight:.2,tint:[1,1,1],exposure:1.04,contrast:1.05,saturation:1,greenDesat:0,vignette:0,chroma:0,sharpen:0,grain:.004}});
+const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:1.15,skyIntensity:.85,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.62,ramp:.30,maxBlur:0,nearGain:.65,farGain:.55,depthWeight:.2,tint:[1,1,1],exposure:1.04,contrast:1.05,saturation:1,greenDesat:0,vignette:0,chroma:0,sharpen:0,grain:0}});
 // Start independent asset pipelines before synchronous scene construction.
 const assetsReady=Promise.all([loadFlora(H.paper),TEST?Promise.resolve(null):makeGirl(H)]);
 H.turnStep=20*Math.PI/180;
 const lightField=directionalLighting(H.scene);
 H.camera.near=.1;H.camera.updateProjectionMatrix();
-H.scene.fog=new THREE.Fog('#EFE7DA',32,105);
+H.scene.fog=null;
 const rng=P2.rng(7831), pathX=z=>2.8*Math.sin(z*.18);
 let stampSand;
 const groundSheet=H.printGround(({g,X,Z,ppu,rnd})=>{stampSand=(x,z,yaw,foot)=>{g.save();g.translate(X(x),Z(z));g.rotate(-yaw);g.fillStyle='#9C836B28';g.beginPath();g.ellipse((foot?1:-1)*.25*ppu,0,.13*ppu,.23*ppu,0,0,Math.PI*2);g.fill();g.restore();};for(let i=0;i<85000;i++){let x=-110+rnd()*220,z=-110+rnd()*220;g.fillStyle=i%3?'#D5C8B52a':'#fff6e54a';g.fillRect(X(x),Z(z),.015*ppu+rnd()*.035*ppu,.025*ppu);}for(let i=0;i<150;i++){let z=-90+rnd()*180,x=-90+rnd()*180;g.strokeStyle='#D5C8B520';g.lineWidth=.025*ppu;g.beginPath();g.moveTo(X(x-3),Z(z));g.bezierCurveTo(X(x),Z(z+.4),X(x+2),Z(z-.4),X(x+6),Z(z+.1));g.stroke();}},{ppu:12,seed:19});
@@ -149,11 +149,12 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
   const portrait=camera.aspect<1;
   // A true 45-degree overview, with the hero below the optical centre.
   const overviewTarget=new THREE.Vector3(hp.x,1.3,hp.z-(portrait?3.0:2.8));
-  const distance=portrait?26:23;
+  const distance=portrait?26:23*Math.max(1,1.35/camera.aspect);
   const close=overviewTarget.clone().add(new THREE.Vector3(.012*Math.sin(time*.73),distance/Math.sqrt(2),distance/Math.sqrt(2)));
-  const follow=portrait?new THREE.Vector3(hp.x+Math.sin(angle)*16,10,hp.z+Math.cos(angle)*16):camera.position.clone();
-  const endTarget=portrait?new THREE.Vector3(hp.x,1.5,hp.z):target.clone();
-  if(portrait||introProgress<1){
+  const followDistance=(portrait?16:18*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+9*macroBlend;
+  const endTarget=macro?mt.clone():new THREE.Vector3(hp.x,1.5,hp.z);
+  const follow=endTarget.clone().add(new THREE.Vector3(Math.sin(angle)*followDistance,8.5-4*macroBlend,Math.cos(angle)*followDistance));
+  {
    camera.position.lerpVectors(close,follow,eased);
    target.lerpVectors(overviewTarget,endTarget,eased);
    camera.fov=portrait?46:40;camera.updateProjectionMatrix();camera.lookAt(target);
