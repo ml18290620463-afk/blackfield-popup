@@ -29,17 +29,23 @@ export async function makeGirl(H){
  d.y+=pow(max(0.,sin(phase)),1.5)*.16*uGait*leg;
  return d;
  }`;
- // Soft character-only fill keeps the supplied face and ivory cloth readable.
- const portraitFill=new THREE.DirectionalLight('#FFF2DF',1.65);portraitFill.layers.set(1);H.scene.add(portraitFill,portraitFill.target);
+ // Original artwork is unlit: world light and botanical shadows cannot darken the face.
  let meshes=0,vertices=0;
- model.traverse(mesh=>{if(!mesh.isMesh)return;meshes++;mesh.layers.enable(1);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;
+ model.traverse(mesh=>{if(!mesh.isMesh)return;meshes++;mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
  const pos=mesh.geometry.attributes.position,rest=new Float32Array(pos.count*3),v=new THREE.Vector3();
  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);rest.set(v.toArray(),i*3);}vertices+=pos.count;
  mesh.geometry.setAttribute('heroRest',new THREE.BufferAttribute(rest,3));
  // Convert a displacement in calibrated character units to this mesh's local units.
  const inv=new THREE.Matrix3().setFromMatrix4(mesh.matrixWorld).invert();
  const inject=mat=>{mat.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms,{heroInverse:{value:inv}});shader.vertexShader=declaration+'\nuniform mat3 heroInverse;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed += heroInverse * heroWind(heroRest);');};mat.customProgramCacheKey=()=> 'supplied-hero-gait-v2';};
- for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(mat.map){mat.map.anisotropy=Math.min(8,H.renderer.capabilities.getMaxAnisotropy());mat.map.needsUpdate=true;}mat.aoMapIntensity=.22;mat.roughness=.94;mat.roughnessMap=null;mat.metalness=0;mat.metalnessMap=null;mat.envMapIntensity=.08;if('clearcoat'in mat)mat.clearcoat=0;inject(mat);}
+ const original=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+ const materials=original.map(source=>{
+  const mat=new THREE.MeshBasicMaterial({map:source.map,color:source.color,side:source.side,transparent:source.transparent,opacity:source.opacity,alphaTest:source.alphaTest,alphaMap:source.alphaMap,depthWrite:source.depthWrite});
+  mat.name=source.name;mat.toneMapped=false;
+  if(mat.map)mat.map.anisotropy=Math.min(8,H.renderer.capabilities.getMaxAnisotropy());
+  inject(mat);return mat;
+ });
+ mesh.material=Array.isArray(mesh.material)?materials:materials[0];
  mesh.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});inject(mesh.customDepthMaterial);
  mesh.customDistanceMaterial=new THREE.MeshDistanceMaterial();inject(mesh.customDistanceMaterial);
  });
@@ -48,7 +54,7 @@ export async function makeGirl(H){
  let speed=0,omega=0,lastTime=-1,lastPos=null,lastYaw=0,turnAt=-100,turnBase=0;
  function stride(walked,gait){uniforms.uPhase.value=walked*Math.PI/.65;uniforms.uGait.value=gait;}
  function turn(t){turnAt=t;turnBase=body.rotation.y;}
- function update(t,dt,h){if(!h)return;portraitFill.position.copy(H.camera.position).sub(h.group.position).setY(0).normalize().multiplyScalar(7).add(h.group.position);portraitFill.position.y=h.group.position.y+2.5;portraitFill.target.position.copy(h.group.position).add(new THREE.Vector3(0,1.8,0));dt=Math.max(.001,Math.min(.05,dt));if(lastTime<0||t<lastTime){lastPos=h.group.position.clone();lastYaw=h.group.rotation.y;speed=omega=0;if(t<lastTime){turnAt=-100;body.rotation.y=0;}}
+ function update(t,dt,h){if(!h)return;dt=Math.max(.001,Math.min(.05,dt));if(lastTime<0||t<lastTime){lastPos=h.group.position.clone();lastYaw=h.group.rotation.y;speed=omega=0;if(t<lastTime){turnAt=-100;body.rotation.y=0;}}
  const raw=h.group.position.distanceTo(lastPos)/dt;speed+=(raw-speed)*(1-Math.exp(-dt*8));lastPos.copy(h.group.position);
  if(t-turnAt<1.1){const u=THREE.MathUtils.clamp((t-turnAt)/1.1,0,1);body.rotation.y=turnBase+Math.PI*u*u*(3-2*u);}
  else if(turnAt>-100){body.rotation.y=turnBase+Math.PI;turnAt=-100;}
@@ -61,5 +67,5 @@ export async function makeGirl(H){
  body.position.y=Math.abs(Math.sin(uniforms.uPhase.value))*.009*uniforms.uGait.value;
  lastTime=t;
  }
- return {root,stride,turn,update,state:()=>({source:'assets/hero/hero.glb',height:3.6,ground:0,meshes,vertices,animations:gltf.animations.length,speed,angularVelocity:omega,facing:body.rotation.y,gait:uniforms.uGait.value,phase:uniforms.uPhase.value,collisionCoverage:'cardClips does not test imported triangle meshes'})};
+ return {root,stride,turn,update,state:()=>({source:'assets/hero/hero.glb',height:3.6,ground:0,lighting:'original-artwork-unlit',receiveShadow:false,meshes,vertices,animations:gltf.animations.length,speed,angularVelocity:omega,facing:body.rotation.y,gait:uniforms.uGait.value,phase:uniforms.uPhase.value,collisionCoverage:'cardClips does not test imported triangle meshes'})};
 }
