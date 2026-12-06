@@ -3,7 +3,7 @@ import {gunzipSync} from 'fflate';
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 // The supplied GLB is the sole source of character geometry and artwork.
-export async function makeGirl(){
+export async function makeGirl(H){
  // Transport compression only: unpack the exact original GLB bytes, retaining all artwork/geometry.
  const packed=await asset('./assets/hero/hero.glb.gz','arrayBuffer');
  const bytes=gunzipSync(new Uint8Array(packed));
@@ -37,7 +37,7 @@ export async function makeGirl(){
  // Convert a displacement in calibrated character units to this mesh's local units.
  const inv=new THREE.Matrix3().setFromMatrix4(mesh.matrixWorld).invert();
  const inject=mat=>{mat.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms,{heroInverse:{value:inv}});shader.vertexShader=declaration+'\nuniform mat3 heroInverse;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed += heroInverse * heroWind(heroRest);');};mat.customProgramCacheKey=()=> 'supplied-hero-gait-v2';};
- for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){mat.roughness=.94;mat.roughnessMap=null;mat.metalness=0;mat.metalnessMap=null;mat.envMapIntensity=.08;if('clearcoat'in mat)mat.clearcoat=0;inject(mat);}
+ for(const mat of (Array.isArray(mesh.material)?mesh.material:[mesh.material])){if(mat.map){mat.map.anisotropy=Math.min(8,H.renderer.capabilities.getMaxAnisotropy());mat.map.needsUpdate=true;}mat.roughness=.94;mat.roughnessMap=null;mat.metalness=0;mat.metalnessMap=null;mat.envMapIntensity=.08;if('clearcoat'in mat)mat.clearcoat=0;inject(mat);}
  mesh.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});inject(mesh.customDepthMaterial);
  mesh.customDistanceMaterial=new THREE.MeshDistanceMaterial();inject(mesh.customDistanceMaterial);
  });

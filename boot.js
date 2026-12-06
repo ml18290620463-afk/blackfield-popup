@@ -66,7 +66,7 @@
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
   var script = document.createElement('script');
-  script.src = './app.js?v=live-entry-7';
+  script.src = './app.js?v=clear-entry-8';
   script.onerror = function () { fail('Scene script download failed'); };
   document.body.appendChild(script);
 }());
