@@ -2,20 +2,26 @@
 (function () {
   var cover=document.getElementById('cover'), enter=document.getElementById('enter-experience');
   var requested=false, leaving=false;
-  function layoutCover(){
-    // Limit cropping to a central safe rectangle enclosing title, button and heroine.
-    var w=innerWidth,h=innerHeight,scale=Math.min(Math.max(w/1376,h/768),w/520,h/620);
-    cover.style.setProperty('--cover-w',(1376*scale)+'px');
-    cover.style.setProperty('--cover-h',(768*scale)+'px');
+  var portraitMedia=matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 540px)');
+  function syncOrientation(){
+    var blocked=portraitMedia.matches;
+    document.getElementById('portrait-notice').setAttribute('aria-hidden',String(!blocked));
+    document.querySelectorAll('#cover,#startup,canvas').forEach(function(el){el.inert=blocked;});
+    document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=blocked||!cover.hidden;});
+    if(blocked)window.dispatchEvent(new Event('blur'));
   }
-  layoutCover();addEventListener('resize',layoutCover);
+  portraitMedia.addEventListener('change',syncOrientation);
+  addEventListener('scene-ready',syncOrientation);
+  addEventListener('keydown',function(e){if(portraitMedia.matches){e.preventDefault();e.stopImmediatePropagation();}},true);
+  syncOrientation();
   document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=true;});
   function reveal(){
     if(!requested||leaving||window.__startup.status!=='ready')return;
     leaving=true;
     if(window.__enterAudio)window.__enterAudio();
+    window.__beginExperience?.();
     cover.classList.add('leaving');
-    setTimeout(function(){cover.hidden=true;document.body.removeAttribute('data-cover');document.body.removeAttribute('data-enter-pending');document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=false;});document.getElementById('walk-pad').focus({preventScroll:true});},650);
+    setTimeout(function(){cover.hidden=true;document.body.removeAttribute('data-cover');document.body.removeAttribute('data-enter-pending');document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=portraitMedia.matches;});document.getElementById('walk-pad').focus({preventScroll:true});},1800);
   }
   enter.onclick=function(){
     if(requested)return;
@@ -60,7 +66,7 @@
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
   var script = document.createElement('script');
-  script.src = './app.js?v=cover-5';
+  script.src = './app.js?v=live-entry-7';
   script.onerror = function () { fail('Scene script download failed'); };
   document.body.appendChild(script);
 }());

@@ -1,7 +1,7 @@
 import {compressedJSON,artwork} from './asset-loader.js';
 import * as THREE from 'three';
 import {imageCard} from './lib/paperkit-3d.js';
-export const floraReveal={value:0};
+export const floraReveal={value:0},floraIntro={value:1},floraTime={value:0};
 export async function loadFlora(paper){
  // Image names are stable: fetch/decode artwork while the contour manifest downloads.
  const images=Array.from({length:24},(_,i)=>Promise.all(['black','color'].map(k=>artwork(`./assets/flora/${k}_${String(i+1).padStart(2,'0')}.webp`))));
@@ -25,16 +25,19 @@ export function doubleSidedImageCard(black,color,rec,paper){
   mat.onBeforeCompile=shader=>{
    base(shader);
    shader.uniforms.uFloraReveal=floraReveal;
+   shader.uniforms.uFloraIntro=floraIntro;shader.uniforms.uFloraTime=floraTime;
+   shader.vertexShader='varying vec3 vFloraWorld;\n'+shader.vertexShader;
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vFloraWorld=(modelMatrix*vec4(position,1.)).xyz;');
    shader.uniforms.uOriginalColor={value:tex};
    shader.uniforms.uOriginalBlack={value:blackTex};
-   shader.fragmentShader='uniform float uFloraReveal; uniform sampler2D uOriginalColor; uniform sampler2D uOriginalBlack;\n'+shader.fragmentShader;
+   shader.fragmentShader='varying vec3 vFloraWorld; uniform float uFloraIntro,uFloraTime; uniform float uFloraReveal; uniform sampler2D uOriginalColor; uniform sampler2D uOriginalBlack;\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
     vec4 ink=texture2D(uOriginalBlack,vMapUv);
     vec4 art=texture2D(uOriginalColor,vMapUv);
-    diffuseColor *= mix(ink,art,uFloraReveal);
+    diffuseColor *= mix(ink,art,mix(uFloraReveal,smoothstep(-5.,5.,vFloraWorld.x+0.6*sin(vFloraWorld.z*.18+uFloraTime*.35)),uFloraIntro));
    #endif`);
   };
-  mat.customProgramCacheKey=()=> 'flora-direction-reveal-v1';
+  mat.customProgramCacheKey=()=> 'flora-spatial-entry-v2';
  }
  // Closed contour walls include internal cut holes, with no crossed billboards.
  const positions=[];
