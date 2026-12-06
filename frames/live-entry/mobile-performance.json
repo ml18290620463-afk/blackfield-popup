@@ -1,0 +1,16 @@
+{
+  "startup": {
+    "status": "ready",
+    "stage": "assets",
+    "error": null,
+    "started": 1796532790192,
+    "elapsed": 2412
+  },
+  "medianFrameMs": 33.30000000000018,
+  "p95FrameMs": 33.5,
+  "canvas": [
+    585,
+    1266
+  ],
+  "errors": []
+}
