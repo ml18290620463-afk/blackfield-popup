@@ -5,17 +5,33 @@ export const floraReveal={value:0},floraIntro={value:1},floraTime={value:0};
 export async function loadFlora(paper){
  const {unzipSync,strFromU8}=await import('fflate');
  const mobile=matchMedia('(pointer: coarse)').matches;
- const packed=unzipSync(new Uint8Array(await asset(`./assets/flora/${mobile?'mobile':'artwork'}.zip`,'arrayBuffer')));
+ const packed=unzipSync(new Uint8Array(await asset(`./assets/flora/${mobile?'entry':'artwork'}.zip`,'arrayBuffer')));
  const manifest=JSON.parse(strFromU8(packed['manifest.json']));
  const decoded=await Promise.all(Array.from({length:24},(_,i)=>Promise.all(['black','color'].map(async k=>{
   const blob=new Blob([packed[`${k}_${String(i+1).padStart(2,'0')}.webp`]],{type:'image/webp'});
   const url=URL.createObjectURL(blob);
   try{return await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url;});}finally{URL.revokeObjectURL(url);}
  }))));
- return Promise.all(manifest.map(async rec=>{
+ const cards=await Promise.all(manifest.map(async rec=>{
   const [black,color]=decoded[rec.id-1];
   return doubleSidedImageCard(black,color,rec,paper);
  }));
+ if(mobile){
+  // Upgrade shared textures after first usable frame, never gate interaction on detail.
+  setTimeout(async()=>{try{
+   const full=unzipSync(new Uint8Array(await asset('./assets/flora/mobile.zip','arrayBuffer')));
+   for(let i=0;i<cards.length;i++){
+    const textures=cards[i].artTextures;
+    for(let k=0;k<2;k++){
+     const name=`${k?'color':'black'}_${String(i+1).padStart(2,'0')}.webp`;
+     const url=URL.createObjectURL(new Blob([full[name]],{type:'image/webp'}));
+     try{const img=new Image();img.src=url;await img.decode();textures[k].image=img;textures[k].needsUpdate=true;}finally{URL.revokeObjectURL(url);}
+    }
+    await new Promise(resolve=>setTimeout(resolve,32));
+   }
+  }catch(error){console.warn('Detail upgrade deferred',error.message);}},3500);
+ }
+ return cards;
 }
 export function doubleSidedImageCard(black,color,rec,paper){
  const height=4.3,thickness=height*.004,width=height*rec.width/rec.height;
@@ -26,6 +42,7 @@ export function doubleSidedImageCard(black,color,rec,paper){
  for(const mesh of [front,back]){mesh.receiveShadow=false;mesh.material.side=THREE.FrontSide;mesh.material.normalScale?.set(.04,.04);mesh.material.alphaToCoverage=true;mesh.material.needsUpdate=true;}
  // Both original images share exact alpha; reveal color continuously without changing geometry.
  const blackTex=front.material.map;
+ card.artTextures=[blackTex,tex];
  for(const mesh of [front,back]){
   const mat=mesh.material,base=mat.onBeforeCompile;
   mat.onBeforeCompile=shader=>{

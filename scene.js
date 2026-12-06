@@ -56,6 +56,7 @@ const cleanSand=document.createElement('canvas');cleanSand.width=sandCanvas.widt
 // Original clean-sheet artwork; no procedural botanical redraw.
 const plants=[], meshes=[];
 const [prototypes,girl]=await assetsReady;
+window.__sceneBoot?.stage("assembly");
 function plant(k,x,z,scale=1){const m=prototypes[k].clone(); const h=H.popup(null,null,{node:m,height:5,x,z,yaw:TEST?0:(rng()-.5)*.21,scale,order:TEST?0:Math.floor((24-z)/3)*.72,sway:.13,sight:false});plants.push(h);meshes.push(m);m.traverse(n=>n.userData.plant=h);return h;}
 if(TEST)[7,10,12,13,18,23].forEach((k,i)=>{const side=Number(Q.get('angle'))===90;plant(k,side?0:(i-2.5)*2.6,side?(i-2.5)*2.6:0);});
 else {
@@ -152,14 +153,14 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
   const overviewTarget=new THREE.Vector3(hp.x,1.3,hp.z-(portrait?3.0:2.8));
   const distance=portrait?26:23*Math.max(1,1.35/camera.aspect);
   const close=overviewTarget.clone().add(new THREE.Vector3(.012*Math.sin(time*.73),distance/Math.sqrt(2),distance/Math.sqrt(2)));
-  // Keep the desktop top frustum inside the recycled field at every orbit angle.
-  const followDistance=(portrait?16:14*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+9*macroBlend;
+  // Lower exploration angle keeps the face visible beneath the hat; a narrower lens retains field coverage.
+  const followDistance=(portrait?16:18*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+9*macroBlend;
   const endTarget=macro?mt.clone():new THREE.Vector3(hp.x,1.5,hp.z);
-  const follow=endTarget.clone().add(new THREE.Vector3(Math.sin(angle)*followDistance,(portrait?8.5:14*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+4.5*macroBlend,Math.cos(angle)*followDistance));
+  const follow=endTarget.clone().add(new THREE.Vector3(Math.sin(angle)*followDistance,(portrait?8.5:8.5*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+4.5*macroBlend,Math.cos(angle)*followDistance));
   {
    camera.position.lerpVectors(close,follow,eased);
    target.lerpVectors(overviewTarget,endTarget,eased);
-   camera.fov=portrait?46:40;camera.updateProjectionMatrix();camera.lookAt(target);
+   camera.fov=portrait?46:THREE.MathUtils.lerp(40,28,eased);camera.updateProjectionMatrix();camera.lookAt(target);
    post.focus.copy(hp).add(new THREE.Vector3(0,1.8,0));
   }
   if(introProgress<1){girl.root.rotation.y=0;girl.stride(time*.20,.08*(1-eased));}

@@ -34,7 +34,7 @@ import {gunzipSync} from 'fflate';
   addEventListener('keydown',function(e){if(!cover.hidden){if(['Enter',' '].includes(e.key)){e.preventDefault();enter.click();}e.stopImmediatePropagation();}},true);
   addEventListener('scene-ready',reveal);
   var control = document.getElementById('startup');
-  var state = window.__startup = { status: 'loading', stage: 'script', error: null, started: Date.now() };
+  var state = window.__startup = { status: 'loading', stage: 'script', error: null, started: Date.now(), timings: {boot: performance.now()} };
   document.body.setAttribute('data-loading', '');
   function fail(error) {
     if (state.status === 'error') return;
@@ -48,11 +48,11 @@ import {gunzipSync} from 'fflate';
   }
   var timer = setTimeout(function () { fail('Scene startup timed out'); }, 20000);
   window.__sceneBoot = {
-    stage: function (stage) { state.stage = stage; },
+    stage: function (stage) { state.stage = stage; state.timings[stage]=performance.now(); },
     fail: fail,
     ready: function () {
       clearTimeout(timer);
-      state.status = 'ready'; state.elapsed = Date.now() - state.started;
+      state.timings.ready=performance.now(); state.status = 'ready'; state.elapsed = Date.now() - state.started;
       control.hidden = true;
       window.dispatchEvent(new Event('scene-ready'));
       document.body.removeAttribute('data-loading');
@@ -66,7 +66,7 @@ import {gunzipSync} from 'fflate';
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
   var script = document.createElement('script');
-  fetch('./app.js.gz?v=top-fill-18').then(function(response){
+  fetch('./app.js.gz?v=fast-start-20').then(function(response){
     if(!response.ok)throw new Error('Scene download HTTP '+response.status);
     return response.arrayBuffer();
   }).then(function(bytes){

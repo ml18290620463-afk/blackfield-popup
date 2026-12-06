@@ -8,7 +8,7 @@ for p in r.rglob('*'):
  
 
  elif str(rel)=='assets/hero/hero.glb.gz':files.append(p)
- elif parts[:2]==('assets','flora') and (p.name in ['mobile.zip','artwork.zip']):files.append(p)
+ elif parts[:2]==('assets','flora') and (p.name in ['mobile.zip','artwork.zip','entry.zip']):files.append(p)
 zpath=r/'releases/blackfield-5mb-preview.zip'
 zpath.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:

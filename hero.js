@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 // The supplied GLB is the sole source of character geometry and artwork.
 export async function makeGirl(H){
- // Transport compression only: unpack the exact original GLB bytes, retaining all artwork/geometry.
- const packed=await asset('./assets/hero/hero.glb.gz','arrayBuffer');
+ // Decode the quantized transport GLB; retain every triangle and original base-color artwork.
+ const packed=await asset('./assets/hero/hero.glb.gz?v=20','arrayBuffer');
  const bytes=gunzipSync(new Uint8Array(packed));
  const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'./assets/hero/');
  const root=new THREE.Group(),body=new THREE.Group(),model=gltf.scene;root.add(body);body.add(model);
@@ -33,7 +33,7 @@ export async function makeGirl(H){
  let meshes=0,vertices=0;
  model.traverse(mesh=>{if(!mesh.isMesh)return;meshes++;mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
  const pos=mesh.geometry.attributes.position,rest=new Float32Array(pos.count*3),v=new THREE.Vector3();
- for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);rest.set(v.toArray(),i*3);}vertices+=pos.count;
+ for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);rest[i*3]=v.x;rest[i*3+1]=v.y;rest[i*3+2]=v.z;}vertices+=pos.count;
  mesh.geometry.setAttribute('heroRest',new THREE.BufferAttribute(rest,3));
  // Convert a displacement in calibrated character units to this mesh's local units.
  const inv=new THREE.Matrix3().setFromMatrix4(mesh.matrixWorld).invert();

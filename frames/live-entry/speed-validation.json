@@ -1,0 +1,38 @@
+[
+  {
+    "name": "mobile-10mbps",
+    "startup": {
+      "status": "ready",
+      "stage": "assembly",
+      "error": null,
+      "started": 1796537979260,
+      "timings": {
+        "boot": 397.20000000298023,
+        "assets": 989.2000000029802,
+        "assembly": 1830.4000000059605,
+        "ready": 2616.5
+      },
+      "elapsed": 2219
+    },
+    "errors": [],
+    "hero": null
+  },
+  {
+    "name": "mobile-4mbps",
+    "startup": {
+      "status": "ready",
+      "stage": "assembly",
+      "error": null,
+      "started": 1796537988387,
+      "timings": {
+        "boot": 331,
+        "assets": 1992.3999999910593,
+        "assembly": 3386.3999999910593,
+        "ready": 3779.3999999910593
+      },
+      "elapsed": 3448
+    },
+    "errors": [],
+    "hero": null
+  }
+]
