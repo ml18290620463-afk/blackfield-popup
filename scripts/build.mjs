@@ -11,3 +11,13 @@ startScene().then(()=>{window.__sceneBoot.stage('frame');requestAnimationFrame((
 
 await writeFile(root+'app.js.gz',gzipSync(await readFile(root+'app.js'),{level:9}));
 await build({absWorkingDir:root,entryPoints:['boot-source.js'],bundle:true,format:'iife',target:['es2018','safari15'],minify:true,outfile:root+'boot.js',legalComments:'none'});
+
+// A single document response carries the entire executable startup. No Blob/eval,
+// external script dependency, module resolution, or second CDN connection.
+const inline = source => source.replace(/<\/script/gi, '<\\/script');
+const css=await readFile(root+'style.css','utf8');
+const runtime=(await readFile(root+'boot.js','utf8'))+';\n'+(await readFile(root+'app.js','utf8'));
+const page=(await readFile(root+'index.template.html','utf8'))
+ .replace('<!-- INLINE_STYLE -->',()=>'<style>'+css+'</style>')
+ .replace('<!-- INLINE_RUNTIME -->',()=>'<script>'+inline(runtime)+'</script>');
+await writeFile(root+'index.html',page);

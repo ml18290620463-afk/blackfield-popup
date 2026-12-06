@@ -4,7 +4,7 @@ r=Path(__file__).resolve().parents[1];files=[]
 for p in r.rglob('*'):
  if not p.is_file():continue
  rel=p.relative_to(r);parts=rel.parts
- if str(rel) in ['index.html','style.css','app.js','boot.js']:files.append(p)
+ if str(rel) in ['index.html']:files.append(p)
  
 
  elif str(rel)=='assets/hero/hero.glb.gz':files.append(p)

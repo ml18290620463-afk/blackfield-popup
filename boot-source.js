@@ -40,7 +40,7 @@
     if (state.status === 'error') return;
     state.status = 'error';
     state.error = String(error && error.message || error || 'Unable to start');
-    requested=false;document.body.removeAttribute('data-enter-pending');enter.removeAttribute('aria-busy');
+    document.body.removeAttribute('data-enter-pending');enter.removeAttribute('aria-busy');
     enter.textContent='加载中断，点击重试';
     control.title=state.stage+': '+state.error;
     enter.setAttribute('aria-label','加载中断，点击重试');
@@ -55,10 +55,10 @@
     stage: function (stage) { state.stage = stage; state.timings[stage]=performance.now(); },
     fail: fail,
     ready: function () {
-      if(state.status==='error')return;
       clearTimeout(timer);
       state.timings.ready=performance.now(); state.status = 'ready'; state.elapsed = Date.now() - state.started;
       control.hidden = true;
+      enter.textContent='进入体验';enter.setAttribute('aria-label','进入体验');enter.removeAttribute('aria-busy');
       window.dispatchEvent(new Event('scene-ready'));
       document.body.removeAttribute('data-loading');
       var canvas = document.querySelector('canvas');
@@ -70,9 +70,5 @@
   control.onclick = function () {
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
-  // Native script loading avoids Blob execution and manual JS decompression in embedded browsers.
-  var script = document.createElement('script');
-  script.src='./app.js?v=wechat-24'+(new URLSearchParams(location.search).has('retry')?'&retry='+Date.now():'');
-  script.onerror=function(){fail('Scene script download failed');};
-  document.body.appendChild(script);
+  // The scene bundle follows in this same inline script; no second script request.
 }());
