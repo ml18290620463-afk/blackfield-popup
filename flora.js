@@ -25,7 +25,7 @@ export async function loadFlora(paper){
     for(let k=0;k<2;k++){
      const name=`${k?'color':'black'}_${String(i+1).padStart(2,'0')}.webp`;
      const url=URL.createObjectURL(new Blob([full[name]],{type:'image/webp'}));
-     try{const img=new Image();img.src=url;await img.decode();textures[k].image=img;textures[k].needsUpdate=true;}finally{URL.revokeObjectURL(url);}
+     try{const img=new Image();img.src=url;await img.decode();textures[k].dispose();textures[k].image=img;textures[k].needsUpdate=true;}finally{URL.revokeObjectURL(url);}
     }
     await new Promise(resolve=>setTimeout(resolve,32));
    }
