@@ -66,7 +66,7 @@ import {gunzipSync} from 'fflate';
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
   var script = document.createElement('script');
-  fetch('./app.js.gz?v=mobile-fast-17').then(function(response){
+  fetch('./app.js.gz?v=top-fill-18').then(function(response){
     if(!response.ok)throw new Error('Scene download HTTP '+response.status);
     return response.arrayBuffer();
   }).then(function(bytes){

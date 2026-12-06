@@ -152,9 +152,10 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
   const overviewTarget=new THREE.Vector3(hp.x,1.3,hp.z-(portrait?3.0:2.8));
   const distance=portrait?26:23*Math.max(1,1.35/camera.aspect);
   const close=overviewTarget.clone().add(new THREE.Vector3(.012*Math.sin(time*.73),distance/Math.sqrt(2),distance/Math.sqrt(2)));
-  const followDistance=(portrait?16:18*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+9*macroBlend;
+  // Keep the desktop top frustum inside the recycled field at every orbit angle.
+  const followDistance=(portrait?16:14*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+9*macroBlend;
   const endTarget=macro?mt.clone():new THREE.Vector3(hp.x,1.5,hp.z);
-  const follow=endTarget.clone().add(new THREE.Vector3(Math.sin(angle)*followDistance,8.5-4*macroBlend,Math.cos(angle)*followDistance));
+  const follow=endTarget.clone().add(new THREE.Vector3(Math.sin(angle)*followDistance,(portrait?8.5:14*Math.max(1,1.35/camera.aspect))*(1-macroBlend)+4.5*macroBlend,Math.cos(angle)*followDistance));
   {
    camera.position.lerpVectors(close,follow,eased);
    target.lerpVectors(overviewTarget,endTarget,eased);
