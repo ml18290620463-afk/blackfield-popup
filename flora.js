@@ -25,19 +25,29 @@ export function doubleSidedImageCard(black,color,rec,paper){
   mat.onBeforeCompile=shader=>{
    base(shader);
    shader.uniforms.uFloraReveal=floraReveal;
+   shader.uniforms.uDesktopDepth={get value(){return innerWidth>=innerHeight?1:0;}};
    shader.uniforms.uFloraIntro=floraIntro;shader.uniforms.uFloraTime=floraTime;
    shader.vertexShader='varying vec3 vFloraWorld;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vFloraWorld=(modelMatrix*vec4(position,1.)).xyz;');
    shader.uniforms.uOriginalColor={value:tex};
    shader.uniforms.uOriginalBlack={value:blackTex};
-   shader.fragmentShader='varying vec3 vFloraWorld; uniform float uFloraIntro,uFloraTime; uniform float uFloraReveal; uniform sampler2D uOriginalColor; uniform sampler2D uOriginalBlack;\n'+shader.fragmentShader;
+   shader.fragmentShader='varying vec3 vFloraWorld; uniform float uDesktopDepth; uniform float uFloraIntro,uFloraTime; uniform float uFloraReveal; uniform sampler2D uOriginalColor; uniform sampler2D uOriginalBlack;\n'+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    // Distance lowers background ink contrast only; no blur or full-frame haze.
+    float desktopDepth = uDesktopDepth;
+    float recession = smoothstep(30.0, 53.0, length(cameraPosition-vFloraWorld))*desktopDepth;
+    float luminance = dot(outgoingLight, vec3(.2126,.7152,.0722));
+    outgoingLight = mix(outgoingLight, vec3(luminance), recession*.16);
+    outgoingLight = mix(outgoingLight, vec3(.58,.55,.49), recession*.22);
+    #include <opaque_fragment>
+   `);
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
     vec4 ink=texture2D(uOriginalBlack,vMapUv);
     vec4 art=texture2D(uOriginalColor,vMapUv);
     diffuseColor *= mix(ink,art,mix(uFloraReveal,smoothstep(-3.,4.,vFloraWorld.x+0.6*sin(vFloraWorld.z*.18+uFloraTime*.35)),uFloraIntro));
    #endif`);
   };
-  mat.customProgramCacheKey=()=> 'flora-spatial-entry-v3';
+  mat.customProgramCacheKey=()=> 'flora-depth-v4';
  }
  // Closed contour walls include internal cut holes, with no crossed billboards.
  const positions=[];

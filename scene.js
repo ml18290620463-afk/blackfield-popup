@@ -209,12 +209,23 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
     p.group.position.set(p.x,.025,p.z);p.group.rotation.y=(r()-.5)*.24;
     // Alternate low flowers and taller accents; perspective supplies distant layers.
     const cluster=.5+.5*Math.sin(ix*1.7+iz*.8);
-    const tier=p.z>5?1.14:p.z>-5?.82:1;
-    p.pivot.children[0].scale.setScalar((.35+r()*.23+cluster*.16)*tier);
+    p.baseScale=.35+r()*.23+cluster*.16;
+    p.pivot.children[0].scale.setScalar(p.baseScale);
     p.life.reset(1);p.awake=true;p.lastNear=-Infinity;p.worldKey=key;p.phase=r()*Math.PI*2;
     p.clear=Math.abs(p.x-pathX(p.z))<.75;
    }
    const d=Math.hypot(p.x-hp.x,p.z-hp.z);
+   // Camera-relative bands follow orbit and walking, rather than a fixed world axis.
+   const desktop=camera.aspect>=1;
+   const viewX=camera.position.x-hp.x,viewZ=camera.position.z-hp.z,viewLength=Math.hypot(viewX,viewZ);
+   const along=((p.x-hp.x)*viewX+(p.z-hp.z)*viewZ)/viewLength;
+   const across=Math.abs(((p.x-hp.x)*viewZ-(p.z-hp.z)*viewX)/viewLength);
+   const farBand=THREE.MathUtils.smoothstep(-along,3,21);
+   const nearBand=THREE.MathUtils.smoothstep(along,4,13);
+   const depthScale=desktop?1-.32*farBand+.10*nearBand:1;
+   p.pivot.children[0].scale.setScalar(p.baseScale*depthScale);
+   const sightlineClear=desktop&&along>0&&along<8&&across<1.45+along*.06;
+
    if(d<36)p.lastNear=time;
    // Reserve projected title / button space only during the entry shot.
    const projected=new THREE.Vector3(p.x,0,p.z).project(camera);
@@ -222,7 +233,7 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
    const titleClear=floraIntro.value>.5&&Math.abs(projected.x)<(camera.aspect<1?.88:.4)&&tip.y>(camera.aspect<1?.29:.23)&&projected.y<.53;
    const buttonClear=floraIntro.value>.5&&Math.abs(projected.x)<.46&&projected.y<-.57&&tip.y>-.91;
    const heroClear=floraIntro.value>.5&&Math.abs(p.x-hp.x)<1.5&&p.z>hp.z-.5&&p.z<hp.z+2.6;
-   const wanted=!p.clear&&!titleClear&&!buttonClear&&!heroClear&&d>1.7&&(d<36||(p.awake&&d<42&&time-p.lastNear<2.4));
+   const wanted=!sightlineClear&&!p.clear&&!titleClear&&!buttonClear&&!heroClear&&d>1.7&&(d<36||(p.awake&&d<42&&time-p.lastNear<2.4));
    if(wanted!==p.awake){p.awake=wanted;p.wakeAt=time+(wanted?.08*(Math.abs(ix+iz)%6):0); }
    if(time>=p.wakeAt)p.life.set(p.awake?1:0);
    const rise=p.life.step(dt);
