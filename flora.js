@@ -1,11 +1,17 @@
-import {compressedJSON,artwork} from './asset-loader.js';
+import {asset} from './asset-loader.js';
 import * as THREE from 'three';
 import {imageCard} from './lib/paperkit-3d.js';
 export const floraReveal={value:0},floraIntro={value:1},floraTime={value:0};
 export async function loadFlora(paper){
- // Image names are stable: fetch/decode artwork while the contour manifest downloads.
- const images=Array.from({length:24},(_,i)=>Promise.all(['black','color'].map(k=>artwork(`./assets/flora/${k}_${String(i+1).padStart(2,'0')}.webp`))));
- const [manifest,decoded]=await Promise.all([compressedJSON('./assets/flora/manifest.json.gz'),Promise.all(images)]);
+ const {unzipSync,strFromU8}=await import('fflate');
+ const mobile=matchMedia('(pointer: coarse)').matches;
+ const packed=unzipSync(new Uint8Array(await asset(`./assets/flora/${mobile?'mobile':'artwork'}.zip`,'arrayBuffer')));
+ const manifest=JSON.parse(strFromU8(packed['manifest.json']));
+ const decoded=await Promise.all(Array.from({length:24},(_,i)=>Promise.all(['black','color'].map(async k=>{
+  const blob=new Blob([packed[`${k}_${String(i+1).padStart(2,'0')}.webp`]],{type:'image/webp'});
+  const url=URL.createObjectURL(blob);
+  try{return await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url;});}finally{URL.revokeObjectURL(url);}
+ }))));
  return Promise.all(manifest.map(async rec=>{
   const [black,color]=decoded[rec.id-1];
   return doubleSidedImageCard(black,color,rec,paper);

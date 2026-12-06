@@ -38,6 +38,7 @@ import {createHarness} from './harness.js';
 
 export async function startScene(){
 const Q=new URLSearchParams(location.search), TEST=Q.has('test');
+const mobile=matchMedia('(pointer: coarse)').matches,poolRadius=mobile?9:14,poolSpan=poolRadius*2+1;
 const colors=['#C9422C','#257F8C','#B83A67','#D89B28','#38754A','#6E4785'];
 const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:1.15,skyIntensity:.85,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.62,ramp:.30,maxBlur:0,nearGain:.65,farGain:.55,depthWeight:.2,tint:[1,1,1],exposure:1.04,contrast:1.05,saturation:1,greenDesat:0,vignette:0,chroma:0,sharpen:0,grain:0}});
 // Start independent asset pipelines before synchronous scene construction.
@@ -48,7 +49,7 @@ H.camera.near=.1;H.camera.updateProjectionMatrix();
 H.scene.fog=null;
 const rng=P2.rng(7831), pathX=z=>2.8*Math.sin(z*.18);
 let stampSand;
-const groundSheet=H.printGround(({g,X,Z,ppu,rnd})=>{stampSand=(x,z,yaw,foot)=>{g.save();g.translate(X(x),Z(z));g.rotate(-yaw);g.fillStyle='#9C836B28';g.beginPath();g.ellipse((foot?1:-1)*.25*ppu,0,.13*ppu,.23*ppu,0,0,Math.PI*2);g.fill();g.restore();};for(let i=0;i<85000;i++){let x=-110+rnd()*220,z=-110+rnd()*220;g.fillStyle=i%3?'#D5C8B52a':'#fff6e54a';g.fillRect(X(x),Z(z),.015*ppu+rnd()*.035*ppu,.025*ppu);}for(let i=0;i<150;i++){let z=-90+rnd()*180,x=-90+rnd()*180;g.strokeStyle='#D5C8B520';g.lineWidth=.025*ppu;g.beginPath();g.moveTo(X(x-3),Z(z));g.bezierCurveTo(X(x),Z(z+.4),X(x+2),Z(z-.4),X(x+6),Z(z+.1));g.stroke();}},{ppu:12,seed:19});
+const groundSheet=H.printGround(({g,X,Z,ppu,rnd})=>{stampSand=(x,z,yaw,foot)=>{g.save();g.translate(X(x),Z(z));g.rotate(-yaw);g.fillStyle='#9C836B28';g.beginPath();g.ellipse((foot?1:-1)*.25*ppu,0,.13*ppu,.23*ppu,0,0,Math.PI*2);g.fill();g.restore();};for(let i=0;i<(mobile?18000:85000);i++){let x=-110+rnd()*220,z=-110+rnd()*220;g.fillStyle=i%3?'#D5C8B52a':'#fff6e54a';g.fillRect(X(x),Z(z),.015*ppu+rnd()*.035*ppu,.025*ppu);}for(let i=0;i<150;i++){let z=-90+rnd()*180,x=-90+rnd()*180;g.strokeStyle='#D5C8B520';g.lineWidth=.025*ppu;g.beginPath();g.moveTo(X(x-3),Z(z));g.bezierCurveTo(X(x),Z(z+.4),X(x+2),Z(z-.4),X(x+6),Z(z+.1));g.stroke();}},{ppu:mobile?5:12,seed:19});
 groundSheet.material.normalScale?.set(.025,.025);
 const sandCanvas=groundSheet.material.map.image,sandCtx=sandCanvas.getContext('2d');sandCtx.globalCompositeOperation='source-over';sandCtx.globalAlpha=.72;sandCtx.fillStyle='#E7DED0';sandCtx.fillRect(0,0,sandCanvas.width,sandCanvas.height);sandCtx.globalAlpha=1;groundSheet.material.map.needsUpdate=true;
 const cleanSand=document.createElement('canvas');cleanSand.width=sandCanvas.width;cleanSand.height=sandCanvas.height;cleanSand.getContext('2d').drawImage(sandCanvas,0,0);
@@ -59,7 +60,7 @@ function plant(k,x,z,scale=1){const m=prototypes[k].clone(); const h=H.popup(nul
 if(TEST)[7,10,12,13,18,23].forEach((k,i)=>{const side=Number(Q.get('angle'))===90;plant(k,side?0:(i-2.5)*2.6,side?(i-2.5)*2.6:0);});
 else {
  // Fixed-size recycled pool: deterministic world cells keep revisited flowers identical.
- for(let iz=-14;iz<=14;iz++)for(let ix=-14;ix<=14;ix++){
+ for(let iz=-poolRadius;iz<=poolRadius;iz++)for(let ix=-poolRadius;ix<=poolRadius;ix++){
   const h=plant(((ix*7+iz*13)%24+24)%24,ix*3,iz*3,.94);
   h.cell={ix,iz};h.life=new FlapSpring({size:.32});h.awake=false;h.worldKey='';
  }
@@ -201,7 +202,7 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
   }
   const cx=Math.round(hp.x/1.3),cz=Math.round(hp.z/1.7);
   for(const p of plants){
-   const ix=p.cell.ix+29*Math.round((cx-p.cell.ix)/29),iz=p.cell.iz+29*Math.round((cz-p.cell.iz)/29);
+   const ix=p.cell.ix+poolSpan*Math.round((cx-p.cell.ix)/poolSpan),iz=p.cell.iz+poolSpan*Math.round((cz-p.cell.iz)/poolSpan);
    const key=ix+','+iz;
    if(key!==p.worldKey){
     const r=P2.rng((Math.imul(ix,73856093)^Math.imul(iz,19349663)^7831)>>>0);

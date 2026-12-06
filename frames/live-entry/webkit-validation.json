@@ -1,0 +1,12 @@
+{
+  "engine": "WebKit",
+  "startup": {
+    "status": "ready",
+    "stage": "assets",
+    "error": null,
+    "started": 1796535210583,
+    "elapsed": 1317
+  },
+  "entered": true,
+  "errors": []
+}

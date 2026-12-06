@@ -1,0 +1,24 @@
+[
+  {
+    "mbps": 10,
+    "startup": {
+      "status": "ready",
+      "stage": "assets",
+      "error": null,
+      "started": 1796535140966,
+      "elapsed": 2488
+    },
+    "errors": []
+  },
+  {
+    "mbps": 4,
+    "startup": {
+      "status": "ready",
+      "stage": "assets",
+      "error": null,
+      "started": 1796535144418,
+      "elapsed": 4745
+    },
+    "errors": []
+  }
+]

@@ -3,11 +3,11 @@
     "status": "ready",
     "stage": "assets",
     "error": null,
-    "started": 1796532790192,
-    "elapsed": 2412
+    "started": 1796535177411,
+    "elapsed": 1484
   },
-  "medianFrameMs": 33.30000000000018,
-  "p95FrameMs": 33.5,
+  "medianFrameMs": 16.699999999999818,
+  "p95FrameMs": 16.700000000000728,
   "canvas": [
     585,
     1266
