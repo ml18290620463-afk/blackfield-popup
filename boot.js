@@ -21,7 +21,7 @@
     if(window.__enterAudio)window.__enterAudio();
     window.__beginExperience?.();
     cover.classList.add('leaving');
-    setTimeout(function(){cover.hidden=true;document.body.removeAttribute('data-cover');document.body.removeAttribute('data-enter-pending');document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=portraitMedia.matches;});document.getElementById('walk-pad').focus({preventScroll:true});},1800);
+    setTimeout(function(){cover.hidden=true;document.body.removeAttribute('data-cover');document.body.removeAttribute('data-enter-pending');document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=portraitMedia.matches;});document.getElementById('walk-pad').focus({preventScroll:true});},1400);
   }
   enter.onclick=function(){
     if(requested)return;
@@ -66,7 +66,7 @@
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
   var script = document.createElement('script');
-  script.src = './app.js?v=clear-entry-8';
+  script.src = './app.js?v=overview-11';
   script.onerror = function () { fail('Scene script download failed'); };
   document.body.appendChild(script);
 }());

@@ -30,11 +30,11 @@ export function directionalLighting(scene) {
     Object.assign(state,{heading,phase,key:'#'+current[0].getHexString(),fill:'#'+current[1].getHexString()});
     lastTime=time;
     return {
-      key:state.key, ki:2.05, fill:state.fill, fi:.85,
-      sky:state.fill, skyG:'#'+current[2].getHexString(), si:.7,
+      key:state.key, ki:2.05, fill:state.fill, fi:1.1,
+      sky:state.fill, skyG:'#'+current[2].getHexString(), si:.9,
       leak:state.fill, wrap:.3,
       dir:[.52*Math.cos(axis)-.15,.85,.52*Math.sin(axis)+.4],
-      post:{exposure:.88,tint:[1,1,1],saturation:1.05,hazeAmount:0,shadowTint:'#'+current[2].getHexString()}
+      post:{exposure:1.04,tint:[1,1,1],saturation:1.05,hazeAmount:0,shadowTint:'#'+current[2].getHexString()}
     };
   }
   return {update,state};

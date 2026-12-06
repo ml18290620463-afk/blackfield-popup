@@ -39,7 +39,7 @@ import {createHarness} from './harness.js';
 export async function startScene(){
 const Q=new URLSearchParams(location.search), TEST=Q.has('test');
 const colors=['#C9422C','#257F8C','#B83A67','#D89B28','#38754A','#6E4785'];
-const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:.78,skyIntensity:.6,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.78,ramp:.42,maxBlur:2,nearGain:.65,farGain:.25,depthWeight:.2,tint:[1,1,1],exposure:.88,contrast:1.05,saturation:1,greenDesat:0,vignette:0}});
+const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:1.15,skyIntensity:.85,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.62,ramp:.30,maxBlur:4,nearGain:.65,farGain:.55,depthWeight:.2,tint:[1,1,1],exposure:1.04,contrast:1.05,saturation:1,greenDesat:0,vignette:0,chroma:0,sharpen:0,grain:.004}});
 // Start independent asset pipelines before synchronous scene construction.
 const assetsReady=Promise.all([loadFlora(H.paper),TEST?Promise.resolve(null):makeGirl(H)]);
 H.turnStep=20*Math.PI/180;
@@ -142,23 +142,28 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
  const dist=Q.has('hero')?10:TEST?38*(1-macroBlend)+16*macroBlend:48*(1-macroBlend)+12*macroBlend;
  camera.position.fromArray(polarCameraPos({target:target.toArray(),azim:angle,pitchDeg:Q.has('hero')?7:32-11*macroBlend,dist,drift:0}));camera.lookAt(target);fitShadow(lights,target);
  const entryEnabled=!TEST&&!Q.has('hero');
- introProgress=introStart===null?0:THREE.MathUtils.clamp((time-introStart)/1.8,0,1);
+ introProgress=introStart===null?0:THREE.MathUtils.clamp((time-introStart)/1.4,0,1);
  const eased=introProgress*introProgress*(3-2*introProgress);
  floraIntro.value=entryEnabled?1-eased:0;floraTime.value=time;
  if(entryEnabled){
   const portrait=camera.aspect<1;
-  const close=new THREE.Vector3(hp.x-1.65+.015*Math.sin(time*.73),1.35+.015*Math.sin(time*.91),hp.z+11.5);
-  const follow=new THREE.Vector3(hp.x+Math.sin(angle)*13,2.15,hp.z+Math.cos(angle)*13);
+  // A true 45-degree overview, with the hero below the optical centre.
+  const overviewTarget=new THREE.Vector3(hp.x,1.3,hp.z-(portrait?3.0:2.8));
+  const distance=portrait?26:23;
+  const close=overviewTarget.clone().add(new THREE.Vector3(.012*Math.sin(time*.73),distance/Math.sqrt(2),distance/Math.sqrt(2)));
+  const follow=portrait?new THREE.Vector3(hp.x+Math.sin(angle)*16,10,hp.z+Math.cos(angle)*16):camera.position.clone();
+  const endTarget=portrait?new THREE.Vector3(hp.x,1.5,hp.z):target.clone();
   if(portrait||introProgress<1){
    camera.position.lerpVectors(close,follow,eased);
-   target.set(hp.x,2.5-eased*.9,hp.z-2);
-   camera.fov=portrait?57:40;camera.updateProjectionMatrix();camera.lookAt(target);
+   target.lerpVectors(overviewTarget,endTarget,eased);
+   camera.fov=portrait?46:40;camera.updateProjectionMatrix();camera.lookAt(target);
    post.focus.copy(hp).add(new THREE.Vector3(0,1.8,0));
   }
-  if(introProgress<1){girl.root.rotation.y=(-.55)*(1-eased);girl.stride(time*.20,.28*(1-eased));}
+  if(introProgress<1){girl.root.rotation.y=0;girl.stride(time*.20,.08*(1-eased));}
   else girl.root.rotation.y=0;
  }
 
+ camera.updateMatrixWorld();
  const mood=(1-Math.cos(angle))/2;if(edgeWalk){
   let dest;
   if(routeKind==='square'){
@@ -181,7 +186,7 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
  }
  destination.visible=!!walkTarget&&!pointer?.hold;
  if(destination.visible){destination.position.set(walkTarget.x,.045,walkTarget.z);destination.material.opacity=.22+.07*Math.sin(time*3);}
- const heading=(H.hero?.group.rotation.y||0)+(girl?.state().facing||0);H.mixMood(THREE.MathUtils.lerp(lightField.update(time,dt,heading,angle,hp),.62,floraIntro.value));
+ const heading=(H.hero?.group.rotation.y||0)+(girl?.state().facing||0);H.mixMood(lightField.update(time,dt,heading,angle,hp),{key:'#FFF0DB',ki:2.3,fill:'#FFF4E4',fi:1.2,sky:'#F3F0E9',skyG:'#C8BBA5',si:.95,dir:[.45,.85,.6],post:{exposure:1.04,tint:[1,1,1],saturation:1.06}},floraIntro.value);
  const reveal=(1-Math.cos(heading+angle))*.5;
  floraReveal.value+=(reveal-floraReveal.value)*(1-Math.exp(-dt*1.15));lights.key.shadow.bias=-.00015;lights.key.shadow.normalBias=.025;
  const side=mood>.5?1:0;if(side!==lastSide&&audible)sound.flap({size:.25});lastSide=side;
@@ -193,27 +198,34 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
    groundSheet.position.set(hp.x,0,hp.z);
    sandCtx.drawImage(cleanSand,0,0);groundSheet.material.map.needsUpdate=true;
   }
-  const cx=Math.round(hp.x/2.6),cz=Math.round(hp.z/2.6);
+  const cx=Math.round(hp.x/1.3),cz=Math.round(hp.z/1.7);
   for(const p of plants){
    const ix=p.cell.ix+29*Math.round((cx-p.cell.ix)/29),iz=p.cell.iz+29*Math.round((cz-p.cell.iz)/29);
    const key=ix+','+iz;
    if(key!==p.worldKey){
     const r=P2.rng((Math.imul(ix,73856093)^Math.imul(iz,19349663)^7831)>>>0);
-    p.x=ix*2.6+(r()-.5)*1.65;p.z=iz*2.6+(r()-.5)*1.65;
+    p.x=ix*1.3+(r()-.5)*.9;p.z=iz*1.7+(r()-.5)*.9;
     p.group.position.set(p.x,.025,p.z);p.group.rotation.y=(r()-.5)*.24;
     // Alternate low flowers and taller accents; perspective supplies distant layers.
     const cluster=.5+.5*Math.sin(ix*1.7+iz*.8);
-    p.pivot.children[0].scale.setScalar(.55+r()*.48+cluster*.28);
+    const tier=p.z>5?1.14:p.z>-5?.82:1;
+    p.pivot.children[0].scale.setScalar((.35+r()*.23+cluster*.16)*tier);
     p.life.reset(1);p.awake=true;p.lastNear=-Infinity;p.worldKey=key;p.phase=r()*Math.PI*2;
-    p.clear=Math.abs(p.x-pathX(p.z))<1.55||(p.z>3&&p.z<15&&Math.abs(p.x)<5.4);
+    p.clear=Math.abs(p.x-pathX(p.z))<.75;
    }
    const d=Math.hypot(p.x-hp.x,p.z-hp.z);
    if(d<36)p.lastNear=time;
-   const wanted=!p.clear&&d>2.1&&(d<36||(p.awake&&d<42&&time-p.lastNear<2.4));
+   // Reserve projected title / button space only during the entry shot.
+   const projected=new THREE.Vector3(p.x,0,p.z).project(camera);
+   const tip=new THREE.Vector3(p.x,2.7,p.z).project(camera);
+   const titleClear=floraIntro.value>.5&&Math.abs(projected.x)<(camera.aspect<1?.88:.4)&&tip.y>(camera.aspect<1?.29:.23)&&projected.y<.53;
+   const buttonClear=floraIntro.value>.5&&Math.abs(projected.x)<.46&&projected.y<-.57&&tip.y>-.91;
+   const heroClear=floraIntro.value>.5&&Math.abs(p.x-hp.x)<1.5&&p.z>hp.z-.5&&p.z<hp.z+2.6;
+   const wanted=!p.clear&&!titleClear&&!buttonClear&&!heroClear&&d>1.7&&(d<36||(p.awake&&d<42&&time-p.lastNear<2.4));
    if(wanted!==p.awake){p.awake=wanted;p.wakeAt=time+(wanted?.08*(Math.abs(ix+iz)%6):0); }
    if(time>=p.wakeAt)p.life.set(p.awake?1:0);
    const rise=p.life.step(dt);
-   p.group.visible=rise>.002||p.awake;
+   p.group.visible=!(titleClear||buttonClear||heroClear)&&(rise>.002||p.awake);
    p.pivot.rotation.x=-Math.PI/2*(1-rise)+Math.sin(time*.85+p.phase)*.055*Math.min(1,rise);
    p.pivot.rotation.z=Math.sin(time*.7+p.phase)*.035*Math.min(1,rise);
   }

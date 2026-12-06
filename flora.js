@@ -12,7 +12,7 @@ export async function loadFlora(paper){
  }));
 }
 export function doubleSidedImageCard(black,color,rec,paper){
- const height=4.3,thickness=height*.018,width=height*rec.width/rec.height;
+ const height=4.3,thickness=height*.004,width=height*rec.width/rec.height;
  const card=imageCard(black,{height,thickness,paper,back:color,alphaTest:.035,tooth:0,contact:0,rim:0});
  const slab=card.children[0],front=slab.children[0],back=slab.children[1];
  slab.remove(...slab.children.slice(2));
@@ -34,10 +34,10 @@ export function doubleSidedImageCard(black,color,rec,paper){
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
     vec4 ink=texture2D(uOriginalBlack,vMapUv);
     vec4 art=texture2D(uOriginalColor,vMapUv);
-    diffuseColor *= mix(ink,art,mix(uFloraReveal,smoothstep(-5.,5.,vFloraWorld.x+0.6*sin(vFloraWorld.z*.18+uFloraTime*.35)),uFloraIntro));
+    diffuseColor *= mix(ink,art,mix(uFloraReveal,smoothstep(-3.,4.,vFloraWorld.x+0.6*sin(vFloraWorld.z*.18+uFloraTime*.35)),uFloraIntro));
    #endif`);
   };
-  mat.customProgramCacheKey=()=> 'flora-spatial-entry-v2';
+  mat.customProgramCacheKey=()=> 'flora-spatial-entry-v3';
  }
  // Closed contour walls include internal cut holes, with no crossed billboards.
  const positions=[];
@@ -48,7 +48,7 @@ export function doubleSidedImageCard(black,color,rec,paper){
   positions.push(...a,...b,...c,...a,...c,...d);
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
- const edge=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#594636',side:THREE.DoubleSide}));edge.castShadow=true;edge.receiveShadow=false;card.add(edge);
+ const edge=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#B9A78D',side:THREE.DoubleSide}));edge.castShadow=true;edge.receiveShadow=false;card.add(edge);
  // Matte transmission approximation brightens thin artwork without exposing the other face.
  back.material.emissiveMap=tex;back.material.emissive.set('#b7a58b');back.material.emissiveIntensity=0;
  card.name=`flora-${rec.id}`;card.userData.species=rec.id;return card;

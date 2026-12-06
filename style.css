@@ -21,21 +21,23 @@ button:active{transform:translateY(1px)}
 
 #startup{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);width:64px;height:64px;padding:14px;border:1px solid #9d816440;border-radius:50%;background:#e7ded0e8;color:#80664e;z-index:20}#startup[hidden]{display:none}#startup svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;animation:startup-spin 1.8s linear infinite}#startup circle{opacity:.18}#startup .retry-tip{display:none}#startup.retry svg{animation:none}#startup.retry .retry-tip{display:block}body[data-loading] footer,body[data-loading] .pad{pointer-events:none;opacity:.4}@keyframes startup-spin{to{transform:rotate(360deg)}}
 
-/* Transparent typography over the live scene; no raster cover. */
+/* Live 3D gallery entrance. Typography never substitutes for the scene. */
 html,body{background:#EFE7DA}
-#cover{position:fixed;inset:0;z-index:30;touch-action:none;background:linear-gradient(#efe7da99,transparent 36%);transition:opacity .4s ease;}
-.entry-title{position:absolute;top:calc(10% + env(safe-area-inset-top,0px));left:5%;width:90%;text-align:center;color:#25272a;text-shadow:0 1px 14px #efe7daaa}
-.entry-title h2{font:normal clamp(23px,4.9vw,38px)/1.7 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.08em;margin:0;white-space:nowrap}
-.entry-title i{font:normal 10px serif;color:#a63232;margin-left:8px;vertical-align:middle}
-.entry-title p{font:13px/1.8 "Songti SC",serif;letter-spacing:.18em;color:#4F5560;margin:15px 0}
-.entry-rule{width:150px;height:1px;margin:15px auto;background:linear-gradient(90deg,transparent,#655b4b70,transparent)}
-#enter-experience{position:absolute;left:50%;bottom:calc(12% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);height:50px;min-width:180px;display:flex;align-items:center;justify-content:center;gap:16px;background:#F6F1E7ee;border:1px solid #b5a28b66;box-shadow:0 3px 0 #c5b49c70,0 8px 24px #58432c20;font-size:15px;animation:entry-breathe 3s ease-in-out infinite}
-#enter-experience svg{width:18px;height:18px;color:#a63232}
-#enter-experience:hover{background:#fff7e9;box-shadow:0 3px 0 #c5b49c70,0 8px 28px #e6b36e60}
+#cover{position:fixed;inset:0;z-index:30;touch-action:none;transition:opacity .45s ease}
+.entry-title{position:absolute;top:23%;left:5%;width:90%;text-align:center;color:#1E2126;isolation:isolate}
+.entry-title:before{content:"";position:absolute;inset:-65px -5%;z-index:-1;background:radial-gradient(ellipse,#efe7dae8 0%,#efe7da95 40%,transparent 72%);pointer-events:none}
+.entry-title h2{font:normal clamp(25px,3.4vw,48px)/1.5 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin:0;white-space:nowrap}
+.entry-title p{font:clamp(12px,1.3vw,18px)/1.8 "Songti SC",serif;letter-spacing:.18em;color:#3A3E45;margin:12px 0}
+.entry-rule{position:relative;width:56%;max-width:360px;height:1px;margin:14px auto;background:linear-gradient(90deg,transparent,#b8362e55,transparent)}
+.entry-rule i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:normal 10px serif;color:#B8362E;background:#efe7da;padding:0 9px}
+#enter-experience{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);height:50px;min-width:180px;background:#F5EFE4;border:1px solid #fff8;box-shadow:0 3px 0 #c5b49c70,0 8px 18px #58432c24;font-size:18px;animation:entry-breathe 3s ease-in-out infinite}
+#enter-experience i{position:absolute;top:-12px;left:calc(50% - 10px);font:normal 21px serif;color:#B8362E}
+#enter-experience:hover{transform:translate(-50%,-2px);box-shadow:0 3px 0 #c5b49c70,0 8px 28px #e6b36e60}
 #cover.leaving{opacity:0;pointer-events:auto}#cover[hidden]{display:none}
 body[data-cover] footer,body[data-cover] #walk-pad{visibility:hidden}
 body[data-cover] #startup{z-index:31;top:auto;bottom:18px;width:40px;height:40px;padding:8px}
 @keyframes entry-breathe{50%{box-shadow:0 3px 0 #c5b49c70,0 6px 25px #f0cc8e65}}
+@media(max-width:600px){.entry-title{top:24%}.entry-title h2{font-size:25px;letter-spacing:.025em}.entry-title p{font-size:12px;letter-spacing:.08em}#enter-experience{min-width:154px}}
 @media(prefers-reduced-motion:reduce){#enter-experience{animation:none}}
 
 /* Phones use portrait; desktop windows remain unrestricted. */
