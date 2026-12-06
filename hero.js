@@ -6,7 +6,8 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 export async function makeGirl(H){
  // Decode the quantized transport GLB; retain every triangle and original base-color artwork.
  const packed=await asset('./assets/hero/hero.glb.gz?v=20','arrayBuffer');
- const bytes=gunzipSync(new Uint8Array(packed));
+ const data=new Uint8Array(packed);
+ const bytes=data[0]===31&&data[1]===139?gunzipSync(data):data;
  const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'./assets/hero/');
  const root=new THREE.Group(),body=new THREE.Group(),model=gltf.scene;root.add(body);body.add(model);
  let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());

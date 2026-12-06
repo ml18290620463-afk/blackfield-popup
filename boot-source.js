@@ -1,4 +1,3 @@
-import {gunzipSync} from 'fflate';
 /* Classic bootstrap: deliberately independent of modules and import maps. */
 (function () {
   var cover=document.getElementById('cover'), enter=document.getElementById('enter-experience');
@@ -11,7 +10,7 @@ import {gunzipSync} from 'fflate';
     document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=blocked||!cover.hidden;});
     if(blocked)window.dispatchEvent(new Event('blur'));
   }
-  portraitMedia.addEventListener('change',syncOrientation);
+  if(portraitMedia.addEventListener)portraitMedia.addEventListener('change',syncOrientation);else portraitMedia.addListener(syncOrientation);
   addEventListener('scene-ready',syncOrientation);
   addEventListener('keydown',function(e){if(portraitMedia.matches){e.preventDefault();e.stopImmediatePropagation();}},true);
   syncOrientation();
@@ -25,6 +24,7 @@ import {gunzipSync} from 'fflate';
     setTimeout(function(){cover.hidden=true;document.body.removeAttribute('data-cover');document.body.removeAttribute('data-enter-pending');document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=portraitMedia.matches;});document.getElementById('walk-pad').focus({preventScroll:true});},1400);
   }
   enter.onclick=function(){
+    if(window.__startup?.status==='error'){control.click();return;}
     if(requested)return;
     requested=true;document.body.setAttribute('data-enter-pending','');enter.setAttribute('aria-busy','true');
     try{var AC=window.AudioContext||window.webkitAudioContext;window.__coverAudioContext=window.__coverAudioContext||new AC();window.__coverAudioContext.resume().catch(function(){});}catch(e){}
@@ -40,6 +40,10 @@ import {gunzipSync} from 'fflate';
     if (state.status === 'error') return;
     state.status = 'error';
     state.error = String(error && error.message || error || 'Unable to start');
+    requested=false;document.body.removeAttribute('data-enter-pending');enter.removeAttribute('aria-busy');
+    enter.textContent='加载中断，点击重试';
+    control.title=state.stage+': '+state.error;
+    enter.setAttribute('aria-label','加载中断，点击重试');
     clearTimeout(timer);
     control.hidden = false;
     control.disabled = false;
@@ -65,15 +69,9 @@ import {gunzipSync} from 'fflate';
   control.onclick = function () {
     var url = new URL(location.href); url.searchParams.set('retry', Date.now()); location.replace(url.href);
   };
+  // Native script loading avoids Blob execution and manual JS decompression in embedded browsers.
   var script = document.createElement('script');
-  fetch('./app.js.gz?v=fast-start-21').then(function(response){
-    if(!response.ok)throw new Error('Scene download HTTP '+response.status);
-    return response.arrayBuffer();
-  }).then(function(bytes){
-    var url=URL.createObjectURL(new Blob([gunzipSync(new Uint8Array(bytes))],{type:'text/javascript'}));
-    script.src=url;
-    script.onload=function(){URL.revokeObjectURL(url);};
-    script.onerror=function(){URL.revokeObjectURL(url);fail('Scene script failed');};
-    document.body.appendChild(script);
-  }).catch(fail);
+  script.src='./app.js?v=wechat-23';
+  script.onerror=function(){fail('Scene script download failed');};
+  document.body.appendChild(script);
 }());
