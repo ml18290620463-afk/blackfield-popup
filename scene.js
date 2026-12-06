@@ -40,6 +40,8 @@ export async function startScene(){
 const Q=new URLSearchParams(location.search), TEST=Q.has('test');
 const colors=['#C9422C','#257F8C','#B83A67','#D89B28','#38754A','#6E4785'];
 const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:.78,skyIntensity:.6,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.4,ramp:.27,maxBlur:16,tint:[1,1,1],exposure:.88,contrast:1.05,saturation:1,greenDesat:0,vignette:0}});
+// Start independent asset pipelines before synchronous scene construction.
+const assetsReady=Promise.all([loadFlora(H.paper),TEST?Promise.resolve(null):makeGirl(H)]);
 H.turnStep=20*Math.PI/180;
 const lightField=directionalLighting(H.scene);
 const rng=P2.rng(7831), pathX=z=>2.8*Math.sin(z*.18);
@@ -50,7 +52,7 @@ const sandCanvas=groundSheet.material.map.image,sandCtx=sandCanvas.getContext('2
 const cleanSand=document.createElement('canvas');cleanSand.width=sandCanvas.width;cleanSand.height=sandCanvas.height;cleanSand.getContext('2d').drawImage(sandCanvas,0,0);
 // Original clean-sheet artwork; no procedural botanical redraw.
 const plants=[], meshes=[];
-const prototypes=await loadFlora(H.paper);
+const [prototypes,girl]=await assetsReady;
 function plant(k,x,z,scale=1){const m=prototypes[k].clone(); const h=H.popup(null,null,{node:m,height:5,x,z,yaw:TEST?0:(rng()-.5)*.21,scale,order:TEST?0:Math.floor((24-z)/3)*.72,sway:.13,sight:false});plants.push(h);meshes.push(m);m.traverse(n=>n.userData.plant=h);return h;}
 if(TEST)[7,10,12,13,18,23].forEach((k,i)=>{const side=Number(Q.get('angle'))===90;plant(k,side?0:(i-2.5)*2.6,side?(i-2.5)*2.6:0);});
 else {
@@ -63,7 +65,7 @@ else {
 }
 if(Q.has('hero'))plants.forEach(p=>p.group.visible=false);
 let footprintPos=null,footprintDistance=0,footprintSide=0;
-const girl=TEST?null:await makeGirl(H);
+
 if(girl){const hero=H.popup(null,null,{node:girl.root,height:3.6,x:0,z:0,self:true,order:0});H.setHero(hero,{stride:girl.stride,surface:()=> 'sand'});}
 let walkTarget=null,pointer=null;
 let edgeWalk=false,edgePhase=0,routeKind='circle',squareCorner=0;
@@ -127,12 +129,13 @@ document.querySelector('#close').onclick=()=>{macro=null;document.querySelector(
 const dustGeo=new THREE.BufferGeometry(),dustArray=new Float32Array(42);for(let i=0;i<42;i++)dustArray[i]=(rng()-.5)*18;dustGeo.setAttribute('position',new THREE.BufferAttribute(dustArray,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:'#F4ECE1',size:.035,transparent:true,opacity:.3}));H.scene.add(dust);
 const moths=[];if(!TEST)for(let i=0;i<3;i++){const m=new THREE.Group();for(let side of [-1,1]){const wing=makeCard([[0,0],[side*.23,.11],[side*.18,.28]],{paper:H.paper,paint:P=>P.fill('#D89B28'),thickness:.018,edgeWidth:.005});wing.rotation.y=side*.6;m.add(wing);}H.scene.add(m);moths.push(m);}
 let framingScale=1;
+const landscapeMedia=matchMedia('(orientation:landscape) and (max-height:600px) and (pointer:coarse)');
 H.setCameraController((time,dt,{camera,target,fitShadow,lights})=>{
  if(time<clock){footprintPos=null;footprintDistance=0;}clock=time;girl?.update(time,dt,H.hero);if(H.hero){const p=H.hero.group.position;if(footprintPos){footprintDistance+=p.distanceTo(footprintPos);if(footprintDistance>.65){stampSand(p.x-groundSheet.position.x,p.z-groundSheet.position.z,H.hero.group.rotation.y,footprintSide++%2);groundSheet.material.map.needsUpdate=true;footprintDistance=0;}}footprintPos=p.clone();}if(turning){angle=turning.from+Math.PI*glide(time-turning.start);if(time-turning.start>=2.2)turning=null;}
  macroBlend+=(Number(!!macro)-macroBlend)*(1-Math.exp(-dt*4));
  const hp=H.hero?.group.position||new THREE.Vector3();const mt=macro?new THREE.Vector3(macro.x,2.7,macro.z):new THREE.Vector3(hp.x,Q.has('hero')?1.8:1.5,hp.z);
  if(Q.has('hero'))target.copy(mt);else target.lerp(mt,1-Math.exp(-dt*5));if(TEST&&!macro)target.set(0,1.8,0);
- const landscapePhone=matchMedia('(orientation:landscape) and (max-height:600px) and (pointer:coarse)').matches;
+ const landscapePhone=landscapeMedia.matches;
  framingScale+=((landscapePhone?.84:1)-framingScale)*(1-Math.exp(-dt*5));
  const dist=Q.has('hero')?10:TEST?38*(1-macroBlend)+16*macroBlend:48*framingScale*(1-macroBlend)+12*macroBlend;
  camera.position.fromArray(polarCameraPos({target:target.toArray(),azim:angle,pitchDeg:Q.has('hero')?7:32-11*macroBlend,dist,drift:0}));camera.lookAt(target);fitShadow(lights,target);
@@ -163,7 +166,6 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights})=>{
  floraReveal.value+=(reveal-floraReveal.value)*(1-Math.exp(-dt*1.15));lights.key.shadow.bias=-.00015;lights.key.shadow.normalBias=.025;
  const side=mood>.5?1:0;if(side!==lastSide&&audible)sound.flap({size:.25});lastSide=side;
  if(music.chain&&audible&&!document.hidden)music.chain.master.gain.setTargetAtTime(.10+.12*Math.max(0,Math.min(1,mood)),music.ctx.currentTime,.8);
- document.querySelector('#direction span').textContent=(mood>.5?'回望':'向前')+' · '+String(Math.round((angle*180/Math.PI%360+360)%360)).padStart(3,'0')+'°';document.querySelector('#direction i').style.transform=`rotate(${angle}rad)`;
  moths.forEach((m,i)=>{m.visible=mood>.65;m.position.set(5*Math.sin(time*.12+i*2),3.5+Math.sin(time*.3+i)*.4,5*Math.cos(time*.1+i*2));m.children.forEach((w,j)=>w.rotation.y=(j?1:-1)*(.5+Math.sin(time*3+i)*.2));});dust.rotation.y=time*.009;
  if(!TEST&&!Q.has('hero')){
   // Move the sand only outside the visible patch; retain its grain and stamp new local footprints.

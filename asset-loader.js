@@ -1,3 +1,4 @@
+import {gunzipSync,strFromU8} from 'fflate';
 // Bounded retries prevent a stalled request from keeping the entire scene blank.
 export async function asset(url,kind='json'){
  let error;
@@ -16,4 +17,8 @@ export async function artwork(url){
  const blob=await asset(url,'blob'),objectURL=URL.createObjectURL(blob);
  try{return await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error(`Image decode failed: ${url}`));img.src=objectURL;});}
  finally{URL.revokeObjectURL(objectURL);}
+}
+
+export async function compressedJSON(url){
+ return JSON.parse(strFromU8(gunzipSync(new Uint8Array(await asset(url,'arrayBuffer')))));
 }

@@ -1,9 +1,13 @@
 import {asset} from './asset-loader.js';
+import {gunzipSync} from 'fflate';
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 // The supplied GLB is the sole source of character geometry and artwork.
 export async function makeGirl(){
- const gltf=await new GLTFLoader().parseAsync(await asset('./assets/hero/hero.glb','arrayBuffer'),'./assets/hero/');
+ // Transport compression only: unpack the exact original GLB bytes, retaining all artwork/geometry.
+ const packed=await asset('./assets/hero/hero.glb.gz','arrayBuffer');
+ const bytes=gunzipSync(new Uint8Array(packed));
+ const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'./assets/hero/');
  const root=new THREE.Group(),body=new THREE.Group(),model=gltf.scene;root.add(body);body.add(model);
  let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
  const scale=3.6/size.y;model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);

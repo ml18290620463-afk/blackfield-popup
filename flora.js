@@ -1,13 +1,13 @@
-import {asset,artwork} from './asset-loader.js';
+import {compressedJSON,artwork} from './asset-loader.js';
 import * as THREE from 'three';
 import {imageCard} from './lib/paperkit-3d.js';
 export const floraReveal={value:0};
 export async function loadFlora(paper){
- const manifest=await asset('./assets/flora/manifest.json');
- const loader=new THREE.ImageLoader();
+ // Image names are stable: fetch/decode artwork while the contour manifest downloads.
+ const images=Array.from({length:24},(_,i)=>Promise.all(['black','color'].map(k=>artwork(`./assets/flora/${k}_${String(i+1).padStart(2,'0')}.webp`))));
+ const [manifest,decoded]=await Promise.all([compressedJSON('./assets/flora/manifest.json.gz'),Promise.all(images)]);
  return Promise.all(manifest.map(async rec=>{
-  const id=String(rec.id).padStart(2,'0');
-  const [black,color]=await Promise.all(['black','color'].map(k=>artwork(`./assets/flora/${k}_${id}.webp`)));
+  const [black,color]=decoded[rec.id-1];
   return doubleSidedImageCard(black,color,rec,paper);
  }));
 }

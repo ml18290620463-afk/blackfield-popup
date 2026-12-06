@@ -6,8 +6,8 @@ for p in r.rglob('*'):
  rel=p.relative_to(r);parts=rel.parts
  if str(rel) in ['index.html','style.css','app.js','boot.js']:files.append(p)
  
- elif str(rel)=='assets/hero/hero.glb':files.append(p)
- elif parts[:2]==('assets','flora') and p.suffix in ['.webp','.json']:files.append(p)
+ elif str(rel)=='assets/hero/hero.glb.gz':files.append(p)
+ elif parts[:2]==('assets','flora') and (p.suffix=='.webp' or p.name=='manifest.json.gz'):files.append(p)
 zpath=r/'releases/blackfield-5mb-preview.zip'
 zpath.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(zpath,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
