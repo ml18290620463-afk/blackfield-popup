@@ -30,3 +30,17 @@ button:active{transform:translateY(1px)}
  .pad{left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:104px;height:104px}
  .pad-knob{left:32px;top:32px}
 }
+
+/* Original cover artwork: the only visible title and button are pixels in the image. */
+html,body{background:#EFE7DA}
+#cover{position:fixed;inset:0;z-index:30;overflow:hidden;background:#EFE7DA;opacity:1;transition:opacity .65s ease,transform .65s ease;touch-action:none}
+#cover-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--cover-w,100vw);height:var(--cover-h,100vh)}
+#cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;user-select:none;-webkit-user-drag:none}
+#enter-experience{position:absolute;left:43.46%;top:32.42%;width:13.08%;height:6.64%;padding:0;border:0;border-radius:1px;background:transparent;box-shadow:none;cursor:pointer;transition:box-shadow .2s,background .2s;transform:none}
+#enter-experience:hover,#enter-experience:focus-visible{background:#fff4d50b;box-shadow:0 0 15px #fff1c65c,inset 0 0 0 1px #fff0c99c;outline:1px solid #b69c6966;outline-offset:2px}
+#enter-experience:active{background:#fff1d01a;box-shadow:0 0 20px #fff1c680}
+#cover.leaving{opacity:0;transform:scale(1.03)}
+#cover[hidden]{display:none}
+body[data-cover] #startup{z-index:31;top:auto;bottom:18px;width:40px;height:40px;padding:8px}
+body[data-cover]:not([data-enter-pending]) #startup:not(.retry){visibility:hidden}
+@media(prefers-reduced-motion:reduce){#cover{transition:opacity .15s ease}}

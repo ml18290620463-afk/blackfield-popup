@@ -88,7 +88,7 @@ async function resumeAudio(){
  if(ctx.state!=='running')await ctx.resume();
  music.unlock(ctx);
 }
-async function enableSound(){
+async function enableSound({soft=false}={}){
  const request=++audioRequest;
  audible=!audible;audioError=null;updateSoundButton();
  sound.setMuted(!audible);music.setMuted(!audible);
@@ -97,13 +97,15 @@ async function enableSound(){
   await resumeAudio();
   if(request!==audioRequest||!audible)return;
   sound.setMuted(false);music.setMuted(false);
-  sound.flap({size:.3});
+  if(soft){const g=sound.chain.master.gain;g.cancelScheduledValues(sound.ctx.currentTime);g.setValueAtTime(0,sound.ctx.currentTime);g.linearRampToValueAtTime(.855*2*sound.volume,sound.ctx.currentTime+.65);}
+  else sound.flap({size:.3});
   await music.start();
  }catch(error){
   if(request===audioRequest){audioError=String(error);audible=false;updateSoundButton();}
- }finally{sound.setMuted(!audible);music.setMuted(!audible);}
+ }finally{if(!soft||!audible)sound.setMuted(!audible);music.setMuted(!audible);}
 }
 document.querySelector('#sound').onclick=enableSound;
+window.__enterAudio=()=>{if(!audible)enableSound({soft:true});};
 function retryAudio(){if(audible&&sound.ctx?.state!=='running')resumeAudio().catch(error=>{audioError=String(error);});}
 document.addEventListener('pointerdown',retryAudio);
 document.addEventListener('keydown',retryAudio);
