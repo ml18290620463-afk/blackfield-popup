@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 await writeFile(root+'assets/flora/manifest.json.gz',gzipSync(await readFile(root+'assets/flora/manifest.json'),{level:9}));
 await build({absWorkingDir:root,stdin:{contents:`import {startScene} from './scene.js';
 window.__sceneBoot.stage('assets');
-startScene().then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>window.__sceneBoot.ready()))).catch(window.__sceneBoot.fail);`,resolveDir:root,sourcefile:'entry.js'},bundle:true,format:'iife',target:['es2018','safari15'],minify:true,outfile:root+'app.js',alias:{papercraft:root,three:root+'vendor/three.module.js'},legalComments:'none'});
+startScene().then(()=>{window.__sceneBoot.stage('frame');requestAnimationFrame(()=>requestAnimationFrame(()=>window.__sceneBoot.ready()));}).catch(window.__sceneBoot.fail);`,resolveDir:root,sourcefile:'entry.js'},bundle:true,format:'iife',target:['es2018','safari15'],minify:true,outfile:root+'app.js',alias:{papercraft:root,three:root+'vendor/three.module.js'},legalComments:'none'});
 
 await writeFile(root+'app.js.gz',gzipSync(await readFile(root+'app.js'),{level:9}));
 await build({absWorkingDir:root,entryPoints:['boot-source.js'],bundle:true,format:'iife',target:['es2018','safari15'],minify:true,outfile:root+'boot.js',legalComments:'none'});

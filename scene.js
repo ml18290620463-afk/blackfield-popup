@@ -40,7 +40,9 @@ export async function startScene(){
 const Q=new URLSearchParams(location.search), TEST=Q.has('test');
 const mobile=matchMedia('(pointer: coarse)').matches,poolRadius=mobile?9:14,poolSpan=poolRadius*2+1;
 const colors=['#C9422C','#257F8C','#B83A67','#D89B28','#38754A','#6E4785'];
+window.__sceneBoot?.stage('renderer');
 const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:1.15,skyIntensity:.85,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.62,ramp:.30,maxBlur:0,nearGain:.65,farGain:.55,depthWeight:.2,tint:[1,1,1],exposure:1.04,contrast:1.05,saturation:1,greenDesat:0,vignette:0,chroma:0,sharpen:0,grain:0}});
+window.__sceneBoot?.stage('assets');
 // Start independent asset pipelines before synchronous scene construction.
 const assetsReady=Promise.all([loadFlora(H.paper),TEST?Promise.resolve(null):makeGirl(H)]);
 H.turnStep=20*Math.PI/180;

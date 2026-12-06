@@ -18,8 +18,8 @@
   function reveal(){
     if(!requested||leaving||window.__startup.status!=='ready')return;
     leaving=true;
-    if(window.__enterAudio)window.__enterAudio();
-    window.__beginExperience?.();
+    try { if(window.__enterAudio)Promise.resolve(window.__enterAudio()).catch(function(){});
+    window.__beginExperience?.(); } catch(e) { leaving=false;fail(e);return; }
     cover.classList.add('leaving');
     setTimeout(function(){cover.hidden=true;document.body.removeAttribute('data-cover');document.body.removeAttribute('data-enter-pending');document.querySelectorAll('footer,#walk-pad').forEach(function(el){el.inert=portraitMedia.matches;});document.getElementById('walk-pad').focus({preventScroll:true});},1400);
   }
@@ -55,6 +55,7 @@
     stage: function (stage) { state.stage = stage; state.timings[stage]=performance.now(); },
     fail: fail,
     ready: function () {
+      if(state.status==='error')return;
       clearTimeout(timer);
       state.timings.ready=performance.now(); state.status = 'ready'; state.elapsed = Date.now() - state.started;
       control.hidden = true;
@@ -71,7 +72,7 @@
   };
   // Native script loading avoids Blob execution and manual JS decompression in embedded browsers.
   var script = document.createElement('script');
-  script.src='./app.js?v=wechat-23';
+  script.src='./app.js?v=wechat-24'+(new URLSearchParams(location.search).has('retry')?'&retry='+Date.now():'');
   script.onerror=function(){fail('Scene script download failed');};
   document.body.appendChild(script);
 }());
