@@ -44,6 +44,22 @@
   }
   function clearPanel() { if (panel && panel.parentNode) panel.parentNode.removeChild(panel); panel = null; }
 
+  // Startup watchdog: a slow link is not a hung start. Any sign of life (a new stage, one more finished download,
+  // one fewer pending asset) resets the stall clock, so only a real stall or the absolute cap fails the load.
+  var STALL_MS = 45000, CAP_MS = 180000, lastProgressAt = Date.now(), progressKey = '';
+  function idle() {
+    var s = window.__startup;
+    var pending = window.__pendingAssets ? Object.keys(window.__pendingAssets).length : 0;
+    var loaded = performance.getEntriesByType ? performance.getEntriesByType('resource').length : 0;
+    var key = (s ? s.stage + ':' + Object.keys(s.timings).length : '') + ':' + pending + ':' + loaded;
+    if (key !== progressKey) { progressKey = key; lastProgressAt = Date.now(); }
+    return Date.now() - lastProgressAt;
+  }
+  function arm() {
+    clearTimeout(timer); lastProgressAt = Date.now(); progressKey = '';
+    timer = setTimeout(function () { fail('场景启动超时'); }, CAP_MS);
+  }
+
   var state = window.__startup = { status: 'loading', stage: 'script', error: null, started: started, timings: { boot: performance.now() } };
   flag('data-loading', true);
   function fail(error) {
@@ -69,20 +85,22 @@
     enter.textContent = '进入体验'; enter.removeAttribute('aria-busy');
     flag('data-loading', true); flag('data-context-lost', false);
     started = Date.now();
-    clearTimeout(timer); timer = setTimeout(function () { fail('场景启动超时'); }, 20000);
+    arm();
     boot();
   }
-  timer = setTimeout(function () { fail('场景启动超时'); }, 20000);
+  arm();
   watchdog = setInterval(function () {
     var s = window.__startup, elapsed = Date.now() - started;
     if (s && s.status === 'ready') { clearPanel(); clearInterval(watchdog); return; }
+    var stalled = idle() >= STALL_MS;
+    if (stalled && !(s && s.status === 'error')) fail('场景启动超时');
     if (elapsed < 6000 && !(s && s.status === 'error')) return;
     var stage = s ? (STAGES[s.stage] || s.stage) : '连接启动程序';
     var pending = window.__pendingAssets ? Object.keys(window.__pendingAssets).join('、') : '';
-    if (elapsed >= 20000 || (s && s.status === 'error')) {
-      draw('加载未完成 · ' + stage + NL + (s && s.error || '连接暂时中断') + NL + '版本 wx25' + (pending ? ' · ' + pending : ''), true);
+    if (stalled || elapsed >= CAP_MS || (s && s.status === 'error')) {
+      draw('加载未完成 · ' + stage + NL + (s && s.error || '连接暂时中断') + NL + '版本 wx26' + (pending ? ' · ' + pending : ''), true);
       if (control) control.hidden = true;
-    } else draw('正在' + stage + '…' + NL + (pending || '首次加载取决于设备性能') + ' · wx25', false);
+    } else draw('正在' + stage + '…' + NL + (pending || '首次加载取决于设备性能') + ' · wx26', false);
   }, 500);
 
   window.__sceneBoot = {
