@@ -38,7 +38,7 @@ import {Q,initQuality,createGovernor} from './quality.js';
 export async function startScene(){
 const Q0=new URLSearchParams(location.search), TEST=Q0.has('test');
 initQuality(Q0.has('tier')?Number(Q0.get('tier')):undefined);
-const mobile=Q.coarse,poolRadius=Q.pool,poolSpan=poolRadius*2+1;
+const mobile=Q.coarse,poolX=Q.poolX,poolZ=Q.poolZ,spanX=poolX*2+1,spanZ=poolZ*2+1;
 // Every package file is requested before the renderer exists, so the reads overlap with the engine build.
 const floraData=loadScript('./assets/flora-data.js'),atlasImage=loadImage('./assets/flora-atlas.webp');
 const heroGeom=loadScript('./assets/hero-geom.js'),heroImage=loadImage('./assets/hero-basecolor.webp');
@@ -50,7 +50,7 @@ H.turnStep=20*Math.PI/180;
 const lightField=directionalLighting(H.scene);
 H.camera.near=.1;H.camera.updateProjectionMatrix();
 H.scene.fog=null;
-const rng=P2.rng(7831), pathX=z=>2.8*Math.sin(z*.18);
+const rng=P2.rng(7831), pathX=z=>2.8*Math.sin(z*.18), camDir=new THREE.Vector3();
 const groundSheet=H.printGround(({g,X,Z,ppu,rnd})=>{for(let i=0;i<(mobile?18000:85000);i++){let x=-110+rnd()*220,z=-110+rnd()*220;g.fillStyle=i%3?'#D5C8B52a':'#fff6e54a';g.fillRect(X(x),Z(z),.015*ppu+rnd()*.035*ppu,.025*ppu);}for(let i=0;i<150;i++){let z=-90+rnd()*180,x=-90+rnd()*180;g.strokeStyle='#D5C8B520';g.lineWidth=.025*ppu;g.beginPath();g.moveTo(X(x-3),Z(z));g.bezierCurveTo(X(x),Z(z+.4),X(x+2),Z(z-.4),X(x+6),Z(z+.1));g.stroke();}},{ppu:mobile?5:12,seed:19});
 groundSheet.material.normalScale?.set(.025,.025);
 const sandCanvas=groundSheet.material.map.image,sandCtx=sandCanvas.getContext('2d');sandCtx.globalCompositeOperation='source-over';sandCtx.globalAlpha=.72;sandCtx.fillStyle='#E7DED0';sandCtx.fillRect(0,0,sandCanvas.width,sandCanvas.height);sandCtx.globalAlpha=1;groundSheet.material.map.needsUpdate=true;
@@ -69,7 +69,7 @@ function stampPrint(x,z,yaw,foot){const side=foot?1:-1;printEuler.set(0,yaw-Math
 const [girl,floraInput]=await Promise.all([heroReady,Promise.all([floraData,atlasImage])]);
 window.__sceneBoot?.stage('assembly');
 const side90=Number(Q0.get('angle'))===90;
-const flora=createFlora(H,{atlasImage:floraInput[1],quality:Q,pool:TEST?{fixed:[7,10,12,13,18,23].map((k,i)=>({species:k,x:side90?0:(i-2.5)*2.6,z:side90?(i-2.5)*2.6:0,yaw:0,scale:1}))}:{radius:poolRadius}});
+const flora=createFlora(H,{atlasImage:floraInput[1],quality:Q,pool:TEST?{fixed:[7,10,12,13,18,23].map((k,i)=>({species:k,x:side90?0:(i-2.5)*2.6,z:side90?(i-2.5)*2.6:0,yaw:0,scale:1}))}:{rx:poolX,rz:poolZ}});
 const plants=flora.plants;
 if(Q0.has('hero'))plants.forEach(p=>{p.visible=false;});
 let footprintPos=null,footprintDistance=0,footprintSide=0;
@@ -88,7 +88,7 @@ const continuity=checkContinuity(t=>({azim:Math.PI*glide(t),pos:polarCameraPos({
 const audioStub={volume:.28,ctx:null,chain:null,flap(){},step(){},setMuted(){},unlock(){return null;}};
 H.audio=audioStub;
 let extras=null,extrasLoading=null,audible=false,lastSide=0,audioError=null;
-function primeAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;window.__coverAudioContext=window.__coverAudioContext||new AC();if(window.__coverAudioContext.state==='suspended')window.__coverAudioContext.resume();}catch(e){}}
+function primeAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;window.__coverAudioContext=window.__coverAudioContext||new AC();const ctx=window.__coverAudioContext;if(ctx.state!=='running'){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});}if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}}
 function loadExtras(){if(!extrasLoading)extrasLoading=loadScript('./extras.js').then(()=>{extras=window.__bfExtras;if(!extras)throw new Error('extras.js 未提供音频接口');return extras;});return extrasLoading;}
 function updateSoundButton(){const button=document.querySelector('#sound');button.setAttribute('aria-pressed',String(audible));button.setAttribute('aria-label',audible?'关闭声音':'开启声音');}
 async function setSound(on,{soft=false}={}){
@@ -96,11 +96,16 @@ async function setSound(on,{soft=false}={}){
  catch(error){audible=false;audioError=String(error&&error.message||error);}
  updateSoundButton();return audible;
 }
-document.querySelector('#sound').onclick=()=>{primeAudio();setSound(!audible);};
-window.__enterAudio=()=>{if(audible)return;primeAudio();setSound(true,{soft:true});};
-function retryAudio(){if(audible&&extras)extras.resume().catch(error=>{audioError=String(error);});}
+let soundWanted=false;
+document.querySelector('#sound').onclick=()=>{primeAudio();soundWanted=!audible;setSound(!audible);};
+window.__enterAudio=()=>{if(audible)return;primeAudio();soundWanted=true;setSound(true,{soft:true});};
+// iOS and in-app browsers can drop the gesture between the tap and the moment extras.js is ready: the next gesture retries.
+function retryAudio(){if(!soundWanted||!extras)return;if(audible){extras.resume().catch(error=>{audioError=String(error);});return;}setSound(true,{soft:true});}
 document.addEventListener('pointerdown',retryAudio);
+document.addEventListener('touchend',retryAudio);
+document.addEventListener('click',retryAudio);
 document.addEventListener('keydown',retryAudio);
+document.addEventListener('WeixinJSBridgeReady',retryAudio);
 document.addEventListener('visibilitychange',()=>{if(extras)extras.setHidden(document.hidden);if(!document.hidden)retryAudio();});
 document.querySelector('#turn').onclick=()=>{turning={start:clock,from:angle};macro=null;document.querySelector('#close').hidden=true;};
 function toggleEdgeWalk(kind='circle'){
@@ -193,8 +198,9 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
   const cx=Math.round(hp.x/1.3),cz=Math.round(hp.z/1.7);
   const viewX=camera.position.x-hp.x,viewZ=camera.position.z-hp.z,viewLength=Math.hypot(viewX,viewZ)||1;
   const desktop=camera.aspect>=1,entry=floraIntro.value>.5,portrait=camera.aspect<1;
+  camera.getWorldDirection(camDir);
   for(const p of plants){
-   const ix=p.cell.ix+poolSpan*Math.round((cx-p.cell.ix)/poolSpan),iz=p.cell.iz+poolSpan*Math.round((cz-p.cell.iz)/poolSpan);
+   const ix=p.cell.ix+spanX*Math.round((cx-p.cell.ix)/spanX),iz=p.cell.iz+spanZ*Math.round((cz-p.cell.iz)/spanZ);
    const key=ix+','+iz;
    if(key!==p.worldKey){
     const r=P2.rng((Math.imul(ix,73856093)^Math.imul(iz,19349663)^7831)>>>0);
@@ -223,7 +229,11 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
    const titleClear=entry&&Math.abs(projected.x)<(portrait?.88:.4)&&tip.y>(portrait?.29:.23)&&projected.y<.53;
    const buttonClear=entry&&Math.abs(projected.x)<.46&&projected.y<-.57&&tip.y>-.91;
    const heroClear=entry&&Math.abs(p.x-hp.x)<1.5&&p.z>hp.z-.5&&p.z<hp.z+2.6;
-   const wanted=!sightlineClear&&!p.clear&&!titleClear&&!buttonClear&&!heroClear&&d>1.7&&(d<36||(p.awake&&d<42&&time-p.lastNear<2.4));
+   // The pool is longer than the frame, so cards outside it are not woken: tight during the fixed entry shot, wide
+   // enough while walking that a card has finished rising before it can enter the frame.
+   const margin=entry?1.25:1.7;
+   const inFrame=(p.x-camera.position.x)*camDir.x-camera.position.y*camDir.y+(p.z-camera.position.z)*camDir.z>.5&&Math.abs(projected.x)<margin&&projected.y>-margin-.1&&tip.y<margin+.2;
+   const wanted=inFrame&&!sightlineClear&&!p.clear&&!titleClear&&!buttonClear&&!heroClear&&d>1.7&&(d<36||(p.awake&&d<42&&time-p.lastNear<2.4));
    if(wanted!==p.awake){p.awake=wanted;p.wakeAt=time+(wanted?.08*(Math.abs(ix+iz)%6):0);}
    if(time>=p.wakeAt)p.life.set(p.awake?1:0);
    const rise=p.life.step(dt);p.rise=rise;

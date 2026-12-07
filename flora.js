@@ -25,7 +25,7 @@ export function createFlora(H, { atlasImage, pool, quality }) {
       visible: false, life: new FlapSpring({ size: 0.32 }), m: new Float32Array(16) });
   };
   if (pool.fixed) pool.fixed.forEach((f) => { add(f.species, null); const p = plants[plants.length - 1]; p.x = f.x; p.z = f.z; p.yaw = f.yaw || 0; p.baseScale = p.scale = f.scale || 1; p.worldKey = 'fixed'; p.visible = true; p.rise = 1; p.life.reset(1); });
-  else for (let iz = -pool.radius; iz <= pool.radius; iz++) for (let ix = -pool.radius; ix <= pool.radius; ix++) add(((ix * 7 + iz * 13) % 24 + 24) % 24, { ix, iz });
+  else for (let iz = -pool.rz; iz <= pool.rz; iz++) for (let ix = -pool.rx; ix <= pool.rx; ix++) add(((ix * 7 + iz * 13) % 24 + 24) % 24, { ix, iz });
 
   // ---- artwork: one alpha atlas for all 24 species, both faces -----------------------------------------------
   const atlas = new THREE.Texture(atlasImage);

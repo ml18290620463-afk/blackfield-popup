@@ -8,7 +8,7 @@ r = Path(__file__).resolve().parents[1]
 out = r / 'assets' / 'packed'
 out.mkdir(parents=True, exist_ok=True)
 
-CELL_W, CELL_H, PAD, COLS = 160, 240, 6, 8
+CELL_W, CELL_H, PAD, COLS = 256, 341, 8, 8
 INNER_W, INNER_H = CELL_W - 2 * PAD, CELL_H - 2 * PAD
 SPECIES = 24
 TOL = 2.4          # Douglas-Peucker tolerance in source pixels
@@ -84,7 +84,7 @@ for rec in manifest:
         total_after += len(s)
     species.append({'id': sid, 'w': rec['width'], 'h': rec['height'], 'r': rects, 'c': contours})
 
-atlas.save(out / 'flora-atlas.webp', 'WEBP', quality=74, alpha_quality=86, method=4)
+atlas.save(out / 'flora-atlas.webp', 'WEBP', quality=80, alpha_quality=100, method=4)
 data = {'v': 1, 'aw': atlas.width, 'ah': atlas.height, 's': species}
 js = 'window.__BF_ASSETS=window.__BF_ASSETS||{};window.__BF_ASSETS.flora=' + json.dumps(data, separators=(',', ':')) + ';\n'
 (out / 'flora-data.js').write_text(js)
