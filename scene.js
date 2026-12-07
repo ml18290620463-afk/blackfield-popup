@@ -27,49 +27,51 @@ QA         必须使用固定时钟（restart / step）捕获并验收：1) ?tes
 */
 import * as THREE from 'three';
 import * as P2 from './lib/paperkit-2d.js';
-import {makeCard} from './lib/paperkit-3d.js';
-import {FlapSpring,glideSchedule,polarCameraPos,checkContinuity} from './lib/paper-motion.js';
-import {PaperSound,SURFACES} from './lib/paper-sound.js';
-import {FeltPianoPlayer} from './lib/paper-music.js';
-import {loadFlora,floraReveal,floraIntro,floraTime} from './flora.js';
+import {glideSchedule,polarCameraPos,checkContinuity} from './lib/paper-motion.js';
+import {createFlora,floraReveal,floraIntro,floraTime} from './flora.js';
 import {makeGirl} from './hero.js';
 import {directionalLighting} from './directional-light.js';
 import {createHarness} from './harness.js';
+import {loadImage,loadScript} from './assets.js';
+import {Q,initQuality,createGovernor} from './quality.js';
 
 export async function startScene(){
-const Q=new URLSearchParams(location.search), TEST=Q.has('test');
-const mobile=matchMedia('(pointer: coarse)').matches,poolRadius=mobile?9:14,poolSpan=poolRadius*2+1;
-const colors=['#C9422C','#257F8C','#B83A67','#D89B28','#38754A','#6E4785'];
+const Q0=new URLSearchParams(location.search), TEST=Q0.has('test');
+initQuality(Q0.has('tier')?Number(Q0.get('tier')):undefined);
+const mobile=Q.coarse,poolRadius=Q.pool,poolSpan=poolRadius*2+1;
+// Every package file is requested before the renderer exists, so the reads overlap with the engine build.
+const floraData=loadScript('./assets/flora-data.js'),atlasImage=loadImage('./assets/flora-atlas.webp');
+const heroGeom=loadScript('./assets/hero-geom.js'),heroImage=loadImage('./assets/hero-basecolor.webp');
 window.__sceneBoot?.stage('renderer');
 const H=createHarness({ground:'#E7DED0',stock:'#f3efe7',bounds:{x0:-110,x1:110,z0:-110,z1:110},view:{pitch:44,dist:TEST?24:65,fov:27,target:[0,1,0]},testView:{dist:24,target:[0,2,0]},heroHeight:3.6,play:true,roam:true,walkArea:null,light:{keyDir:[.55,.72,.43],keyIntensity:2.3,fillIntensity:1.15,skyIntensity:.85,leak:'#7A828F'},lens:{hazeAmount:0,focusBand:.62,ramp:.30,maxBlur:0,nearGain:.65,farGain:.55,depthWeight:.2,tint:[1,1,1],exposure:1.04,contrast:1.05,saturation:1,greenDesat:0,vignette:0,chroma:0,sharpen:0,grain:0}});
 window.__sceneBoot?.stage('assets');
-// Start independent asset pipelines before synchronous scene construction.
-const assetsReady=Promise.all([loadFlora(H.paper),TEST?Promise.resolve(null):makeGirl(H)]);
+const heroReady=Promise.all([heroGeom,heroImage]).then(([,img])=>makeGirl(H,{lod:Q.heroLod,image:img}));
 H.turnStep=20*Math.PI/180;
 const lightField=directionalLighting(H.scene);
 H.camera.near=.1;H.camera.updateProjectionMatrix();
 H.scene.fog=null;
 const rng=P2.rng(7831), pathX=z=>2.8*Math.sin(z*.18);
-let stampSand;
-const groundSheet=H.printGround(({g,X,Z,ppu,rnd})=>{stampSand=(x,z,yaw,foot)=>{g.save();g.translate(X(x),Z(z));g.rotate(-yaw);g.fillStyle='#9C836B28';g.beginPath();g.ellipse((foot?1:-1)*.25*ppu,0,.13*ppu,.23*ppu,0,0,Math.PI*2);g.fill();g.restore();};for(let i=0;i<(mobile?18000:85000);i++){let x=-110+rnd()*220,z=-110+rnd()*220;g.fillStyle=i%3?'#D5C8B52a':'#fff6e54a';g.fillRect(X(x),Z(z),.015*ppu+rnd()*.035*ppu,.025*ppu);}for(let i=0;i<150;i++){let z=-90+rnd()*180,x=-90+rnd()*180;g.strokeStyle='#D5C8B520';g.lineWidth=.025*ppu;g.beginPath();g.moveTo(X(x-3),Z(z));g.bezierCurveTo(X(x),Z(z+.4),X(x+2),Z(z-.4),X(x+6),Z(z+.1));g.stroke();}},{ppu:mobile?5:12,seed:19});
+const groundSheet=H.printGround(({g,X,Z,ppu,rnd})=>{for(let i=0;i<(mobile?18000:85000);i++){let x=-110+rnd()*220,z=-110+rnd()*220;g.fillStyle=i%3?'#D5C8B52a':'#fff6e54a';g.fillRect(X(x),Z(z),.015*ppu+rnd()*.035*ppu,.025*ppu);}for(let i=0;i<150;i++){let z=-90+rnd()*180,x=-90+rnd()*180;g.strokeStyle='#D5C8B520';g.lineWidth=.025*ppu;g.beginPath();g.moveTo(X(x-3),Z(z));g.bezierCurveTo(X(x),Z(z+.4),X(x+2),Z(z-.4),X(x+6),Z(z+.1));g.stroke();}},{ppu:mobile?5:12,seed:19});
 groundSheet.material.normalScale?.set(.025,.025);
 const sandCanvas=groundSheet.material.map.image,sandCtx=sandCanvas.getContext('2d');sandCtx.globalCompositeOperation='source-over';sandCtx.globalAlpha=.72;sandCtx.fillStyle='#E7DED0';sandCtx.fillRect(0,0,sandCanvas.width,sandCanvas.height);sandCtx.globalAlpha=1;groundSheet.material.map.needsUpdate=true;
-const cleanSand=document.createElement('canvas');cleanSand.width=sandCanvas.width;cleanSand.height=sandCanvas.height;cleanSand.getContext('2d').drawImage(sandCanvas,0,0);
-// Original clean-sheet artwork; no procedural botanical redraw.
-const plants=[], meshes=[];
-const [prototypes,girl]=await assetsReady;
-window.__sceneBoot?.stage("assembly");
-function plant(k,x,z,scale=1){const m=prototypes[k].clone(); const h=H.popup(null,null,{node:m,height:5,x,z,yaw:TEST?0:(rng()-.5)*.21,scale,order:TEST?0:Math.floor((24-z)/3)*.72,sway:.13,sight:false});plants.push(h);meshes.push(m);m.traverse(n=>n.userData.plant=h);return h;}
-if(TEST)[7,10,12,13,18,23].forEach((k,i)=>{const side=Number(Q.get('angle'))===90;plant(k,side?0:(i-2.5)*2.6,side?(i-2.5)*2.6:0);});
-else {
- // Fixed-size recycled pool: deterministic world cells keep revisited flowers identical.
- for(let iz=-poolRadius;iz<=poolRadius;iz++)for(let ix=-poolRadius;ix<=poolRadius;ix++){
-  const h=plant(((ix*7+iz*13)%24+24)%24,ix*3,iz*3,.94);
-  h.cell={ix,iz};h.life=new FlapSpring({size:.32});h.awake=false;h.worldKey='';
- }
 
-}
-if(Q.has('hero'))plants.forEach(p=>p.group.visible=false);
+// Footprints are decals in world space: stamping them into the ground sheet would re-upload a 1100 px texture per step.
+const PRINTS=48,PRINT_SIZE=.7;
+const printCanvas=document.createElement('canvas');printCanvas.width=printCanvas.height=64;
+{const c=printCanvas.getContext('2d');c.fillStyle='#9C836B28';c.beginPath();c.ellipse(32,32,.23/PRINT_SIZE*64,.13/PRINT_SIZE*64,0,0,Math.PI*2);c.fill();}
+const printTexture=new THREE.CanvasTexture(printCanvas);printTexture.colorSpace=THREE.SRGBColorSpace;
+const printGeometry=new THREE.PlaneGeometry(PRINT_SIZE,PRINT_SIZE);printGeometry.rotateX(-Math.PI/2);
+const printMesh=new THREE.InstancedMesh(printGeometry,new THREE.MeshBasicMaterial({map:printTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),PRINTS);
+printMesh.frustumCulled=false;printMesh.count=0;printMesh.renderOrder=1;H.scene.add(printMesh);
+let printNext=0,printUsed=0;const printMatrix=new THREE.Matrix4(),printQuat=new THREE.Quaternion(),printEuler=new THREE.Euler(),printPos=new THREE.Vector3(),printScale=new THREE.Vector3(1,1,1);
+function stampPrint(x,z,yaw,foot){const side=foot?1:-1;printEuler.set(0,yaw-Math.PI/2,0);printQuat.setFromEuler(printEuler);printPos.set(x+side*.25*Math.cos(yaw),.012,z-side*.25*Math.sin(yaw));printMatrix.compose(printPos,printQuat,printScale);printMatrix.toArray(printMesh.instanceMatrix.array,printNext*16);printNext=(printNext+1)%PRINTS;printUsed=Math.min(PRINTS,printUsed+1);printMesh.count=printUsed;printMesh.instanceMatrix.needsUpdate=true;}
+
+const [girl,floraInput]=await Promise.all([heroReady,Promise.all([floraData,atlasImage])]);
+window.__sceneBoot?.stage('assembly');
+const side90=Number(Q0.get('angle'))===90;
+const flora=createFlora(H,{atlasImage:floraInput[1],quality:Q,pool:TEST?{fixed:[7,10,12,13,18,23].map((k,i)=>({species:k,x:side90?0:(i-2.5)*2.6,z:side90?(i-2.5)*2.6:0,yaw:0,scale:1}))}:{radius:poolRadius}});
+const plants=flora.plants;
+if(Q0.has('hero'))plants.forEach(p=>{p.visible=false;});
 let footprintPos=null,footprintDistance=0,footprintSide=0;
 
 if(girl){const hero=H.popup(null,null,{node:girl.root,height:3.6,x:0,z:0,self:true,order:0});H.setHero(hero,{stride:girl.stride,surface:()=> 'sand'});}
@@ -78,49 +80,28 @@ window.__beginExperience=()=>{introStart=clock;};
 let walkTarget=null,pointer=null;
 let edgeWalk=false,edgePhase=0,routeKind='circle',squareCorner=0;
 const squareRoute=[[6,0],[6,6],[-6,6],[-6,-6],[6,-6]];
-let angle=Number(Q.get('angle')||0)*Math.PI/180,turning=null,clock=0,macro=null,macroBlend=0;
+let angle=Number(Q0.get('angle')||0)*Math.PI/180,turning=null,clock=0,macro=null,macroBlend=0;
 const glide=glideSchedule({duration:2.2,holdStart:0,holdEnd:0,easeIn:.7,easeOut:.7});
 const continuity=checkContinuity(t=>({azim:Math.PI*glide(t),pos:polarCameraPos({azim:Math.PI*glide(t),dist:48,drift:0})}),{duration:2.2,maxPosStep:1.6,maxAngleStep:.06});
-SURFACES.sand={...SURFACES.path,bedHz:650,resHz:[320,700],lpHz:1100,grain:.1,knock:0};
-const sound=new PaperSound({volume:.28}),music=new FeltPianoPlayer({bpm:48,gain:.22,bars:[{chord:[48,55,59],bass:[],melody:[]},{chord:[45,52,60],bass:[],melody:[]},{chord:[41,48,57],bass:[],melody:[]},{chord:[43,50,59],bass:[],melody:[]}]});
-let audible=false,lastSide=0,audioRequest=0,audioError=null;
-H.audio=sound;
-sound.setMuted(true);music.setMuted(true);
-function updateSoundButton(){
- const button=document.querySelector('#sound');
- button.setAttribute('aria-pressed',String(audible));
- button.setAttribute('aria-label',audible?'关闭声音':'开启声音');
+
+// Audio ships in extras.js: nothing here touches an AudioContext until the first gesture.
+const audioStub={volume:.28,ctx:null,chain:null,flap(){},step(){},setMuted(){},unlock(){return null;}};
+H.audio=audioStub;
+let extras=null,extrasLoading=null,audible=false,lastSide=0,audioError=null;
+function primeAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;window.__coverAudioContext=window.__coverAudioContext||new AC();if(window.__coverAudioContext.state==='suspended')window.__coverAudioContext.resume();}catch(e){}}
+function loadExtras(){if(!extrasLoading)extrasLoading=loadScript('./extras.js').then(()=>{extras=window.__bfExtras;if(!extras)throw new Error('extras.js 未提供音频接口');return extras;});return extrasLoading;}
+function updateSoundButton(){const button=document.querySelector('#sound');button.setAttribute('aria-pressed',String(audible));button.setAttribute('aria-label',audible?'关闭声音':'开启声音');}
+async function setSound(on,{soft=false}={}){
+ try{const api=await loadExtras();audible=await api.setEnabled(on,{H,soft});audioError=null;}
+ catch(error){audible=false;audioError=String(error&&error.message||error);}
+ updateSoundButton();return audible;
 }
-async function resumeAudio(){
- const ctx=sound.unlock();
- if(ctx.state!=='running')await ctx.resume();
- music.unlock(ctx);
-}
-async function enableSound({soft=false}={}){
- const request=++audioRequest;
- audible=!audible;audioError=null;updateSoundButton();
- sound.setMuted(!audible);music.setMuted(!audible);
- if(!audible)return;
- try{
-  await resumeAudio();
-  if(request!==audioRequest||!audible)return;
-  sound.setMuted(false);music.setMuted(false);
-  if(soft){const g=sound.chain.master.gain;g.cancelScheduledValues(sound.ctx.currentTime);g.setValueAtTime(0,sound.ctx.currentTime);g.linearRampToValueAtTime(.855*2*sound.volume,sound.ctx.currentTime+2.0);}
-  else sound.flap({size:.3});
-  await music.start();
- }catch(error){
-  if(request===audioRequest){audioError=String(error);audible=false;updateSoundButton();}
- }finally{if(!soft||!audible)sound.setMuted(!audible);music.setMuted(!audible);}
-}
-document.querySelector('#sound').onclick=enableSound;
-window.__enterAudio=()=>{if(!audible)enableSound({soft:true});};
-function retryAudio(){if(audible&&sound.ctx?.state!=='running')resumeAudio().catch(error=>{audioError=String(error);});}
+document.querySelector('#sound').onclick=()=>{primeAudio();setSound(!audible);};
+window.__enterAudio=()=>{if(audible)return;primeAudio();setSound(true,{soft:true});};
+function retryAudio(){if(audible&&extras)extras.resume().catch(error=>{audioError=String(error);});}
 document.addEventListener('pointerdown',retryAudio);
 document.addEventListener('keydown',retryAudio);
-document.addEventListener('visibilitychange',()=>{
- sound.setMuted(!audible||document.hidden);music.setMuted(!audible||document.hidden);
- if(!document.hidden)retryAudio();
-});
+document.addEventListener('visibilitychange',()=>{if(extras)extras.setHidden(document.hidden);if(!document.hidden)retryAudio();});
 document.querySelector('#turn').onclick=()=>{turning={start:clock,from:angle};macro=null;document.querySelector('#close').hidden=true;};
 function toggleEdgeWalk(kind='circle'){
  walkTarget=null;pointer=null;
@@ -137,15 +118,24 @@ function toggleEdgeWalk(kind='circle'){
 window.addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat)girl?.turn(clock);});
 document.querySelector('#close').onclick=()=>{macro=null;document.querySelector('#close').hidden=true;};
 const dustGeo=new THREE.BufferGeometry(),dustArray=new Float32Array(42);for(let i=0;i<42;i++)dustArray[i]=(rng()-.5)*18;dustGeo.setAttribute('position',new THREE.BufferAttribute(dustArray,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:'#F4ECE1',size:.035,transparent:true,opacity:.3}));H.scene.add(dust);
-const moths=[];if(!TEST)for(let i=0;i<3;i++){const m=new THREE.Group();for(let side of [-1,1]){const wing=makeCard([[0,0],[side*.23,.11],[side*.18,.28]],{paper:H.paper,paint:P=>P.fill('#D89B28'),thickness:.018,edgeWidth:.005});wing.rotation.y=side*.6;m.add(wing);}H.scene.add(m);moths.push(m);}
+// Three origami moths, built from plain triangles so they share the side-wall material's shader.
+const wingMaterial=new THREE.MeshLambertMaterial({color:'#D89B28',side:THREE.DoubleSide});
+function wingGeometry(side){const t=.009,p=[[0,0],[side*.23,.11],[side*.18,.28]],pos=[],nor=[];const tri=(a,b,c,n)=>{pos.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);nor.push(n[0],n[1],n[2],n[0],n[1],n[2],n[0],n[1],n[2]);};
+ tri([p[0][0],p[0][1],t],[p[1][0],p[1][1],t],[p[2][0],p[2][1],t],[0,0,1]);tri([p[0][0],p[0][1],-t],[p[2][0],p[2][1],-t],[p[1][0],p[1][1],-t],[0,0,-1]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return g;}
+const wingGeometries=[wingGeometry(-1),wingGeometry(1)];
+const moths=[];if(!TEST)for(let i=0;i<3;i++){const m=new THREE.Group();for(let s=0;s<2;s++){const wing=new THREE.Mesh(wingGeometries[s],wingMaterial);wing.rotation.y=(s?1:-1)*.6;m.add(wing);}H.scene.add(m);moths.push(m);}
+
 H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
- if(time<clock){footprintPos=null;footprintDistance=0;}clock=time;girl?.update(time,dt,H.hero);if(H.hero){const p=H.hero.group.position;if(footprintPos){footprintDistance+=p.distanceTo(footprintPos);if(footprintDistance>.65){stampSand(p.x-groundSheet.position.x,p.z-groundSheet.position.z,H.hero.group.rotation.y,footprintSide++%2);groundSheet.material.map.needsUpdate=true;footprintDistance=0;}}footprintPos=p.clone();}if(turning){angle=turning.from+Math.PI*glide(time-turning.start);if(time-turning.start>=2.2)turning=null;}
+ if(time<clock){footprintPos=null;footprintDistance=0;}clock=time;girl?.update(time,dt,H.hero);
+ if(H.hero){const p=H.hero.group.position;if(footprintPos){footprintDistance+=p.distanceTo(footprintPos);if(footprintDistance>.65){stampPrint(p.x,p.z,H.hero.group.rotation.y,footprintSide++%2);footprintDistance=0;}}footprintPos=p.clone();}
+ if(turning){angle=turning.from+Math.PI*glide(time-turning.start);if(time-turning.start>=2.2)turning=null;}
  macroBlend+=(Number(!!macro)-macroBlend)*(1-Math.exp(-dt*4));
- const hp=H.hero?.group.position||new THREE.Vector3();const mt=macro?new THREE.Vector3(macro.x,2.7,macro.z):new THREE.Vector3(hp.x,Q.has('hero')?1.8:1.5,hp.z);
- if(Q.has('hero'))target.copy(mt);else target.lerp(mt,1-Math.exp(-dt*5));if(TEST&&!macro)target.set(0,1.8,0);
- const dist=Q.has('hero')?10:TEST?38*(1-macroBlend)+16*macroBlend:48*(1-macroBlend)+12*macroBlend;
- camera.position.fromArray(polarCameraPos({target:target.toArray(),azim:angle,pitchDeg:Q.has('hero')?7:32-11*macroBlend,dist,drift:0}));camera.lookAt(target);fitShadow(lights,target);
- const entryEnabled=!TEST&&!Q.has('hero');
+ const hp=H.hero?.group.position||new THREE.Vector3();const mt=macro?new THREE.Vector3(macro.x,2.7,macro.z):new THREE.Vector3(hp.x,Q0.has('hero')?1.8:1.5,hp.z);
+ if(Q0.has('hero'))target.copy(mt);else target.lerp(mt,1-Math.exp(-dt*5));if(TEST&&!macro)target.set(0,1.8,0);
+ const dist=Q0.has('hero')?10:TEST?38*(1-macroBlend)+16*macroBlend:48*(1-macroBlend)+12*macroBlend;
+ camera.position.fromArray(polarCameraPos({target:target.toArray(),azim:angle,pitchDeg:Q0.has('hero')?7:32-11*macroBlend,dist,drift:0}));camera.lookAt(target);fitShadow(lights,target);
+ const entryEnabled=!TEST&&!Q0.has('hero');
  introProgress=introStart===null?0:THREE.MathUtils.clamp((time-introStart)/1.4,0,1);
  const eased=introProgress*introProgress*(3-2*introProgress);
  floraIntro.value=entryEnabled?1-eased:0;floraTime.value=time;
@@ -195,61 +185,61 @@ H.setCameraController((time,dt,{camera,target,fitShadow,lights,post})=>{
  const heading=(H.hero?.group.rotation.y||0)+(girl?.state().facing||0);H.mixMood(lightField.update(time,dt,heading,angle,hp),{key:'#FFF0DB',ki:2.3,fill:'#FFF4E4',fi:1.2,sky:'#F3F0E9',skyG:'#C8BBA5',si:.95,dir:[.45,.85,.6],post:{exposure:1.04,tint:[1,1,1],saturation:1.06}},floraIntro.value);
  const reveal=(1-Math.cos(heading+angle))*.5;
  floraReveal.value+=(reveal-floraReveal.value)*(1-Math.exp(-dt*1.15));lights.key.shadow.bias=-.00015;lights.key.shadow.normalBias=.025;
- const side=mood>.5?1:0;if(side!==lastSide&&audible)sound.flap({size:.25});lastSide=side;
- if(music.chain&&audible&&!document.hidden)music.chain.master.gain.setTargetAtTime(.10+.12*Math.max(0,Math.min(1,mood)),music.ctx.currentTime,.8);
+ const side=mood>.5?1:0;if(extras)extras.frame({mood,side,hidden:document.hidden,lastSide});lastSide=side;
  moths.forEach((m,i)=>{m.visible=mood>.65;m.position.set(5*Math.sin(time*.12+i*2),3.5+Math.sin(time*.3+i)*.4,5*Math.cos(time*.1+i*2));m.children.forEach((w,j)=>w.rotation.y=(j?1:-1)*(.5+Math.sin(time*3+i)*.2));});dust.rotation.y=time*.009;
- if(!TEST&&!Q.has('hero')){
-  // Move the sand only outside the visible patch; retain its grain and stamp new local footprints.
-  if(Math.hypot(hp.x-groundSheet.position.x,hp.z-groundSheet.position.z)>60){
-   groundSheet.position.set(hp.x,0,hp.z);
-   sandCtx.drawImage(cleanSand,0,0);groundSheet.material.map.needsUpdate=true;
-  }
+ if(!TEST&&!Q0.has('hero')){
+  // Move the sand only outside the visible patch; the footprints are decals, so the sheet's texture never changes.
+  if(Math.hypot(hp.x-groundSheet.position.x,hp.z-groundSheet.position.z)>60)groundSheet.position.set(hp.x,0,hp.z);
   const cx=Math.round(hp.x/1.3),cz=Math.round(hp.z/1.7);
+  const viewX=camera.position.x-hp.x,viewZ=camera.position.z-hp.z,viewLength=Math.hypot(viewX,viewZ)||1;
+  const desktop=camera.aspect>=1,entry=floraIntro.value>.5,portrait=camera.aspect<1;
   for(const p of plants){
    const ix=p.cell.ix+poolSpan*Math.round((cx-p.cell.ix)/poolSpan),iz=p.cell.iz+poolSpan*Math.round((cz-p.cell.iz)/poolSpan);
    const key=ix+','+iz;
    if(key!==p.worldKey){
     const r=P2.rng((Math.imul(ix,73856093)^Math.imul(iz,19349663)^7831)>>>0);
     p.x=ix*1.3+(r()-.5)*.9;p.z=iz*1.7+(r()-.5)*.9;
-    p.group.position.set(p.x,.025,p.z);p.group.rotation.y=(r()-.5)*.24;
+    p.yaw=(r()-.5)*.24;
     // Alternate low flowers and taller accents; perspective supplies distant layers.
     const cluster=.5+.5*Math.sin(ix*1.7+iz*.8);
     p.baseScale=.35+r()*.23+cluster*.16;
-    p.pivot.children[0].scale.setScalar(p.baseScale);
     p.life.reset(1);p.awake=true;p.lastNear=-Infinity;p.worldKey=key;p.phase=r()*Math.PI*2;
     p.clear=Math.abs(p.x-pathX(p.z))<.75;
    }
    const d=Math.hypot(p.x-hp.x,p.z-hp.z);
    // Camera-relative bands follow orbit and walking, rather than a fixed world axis.
-   const desktop=camera.aspect>=1;
-   const viewX=camera.position.x-hp.x,viewZ=camera.position.z-hp.z,viewLength=Math.hypot(viewX,viewZ);
    const along=((p.x-hp.x)*viewX+(p.z-hp.z)*viewZ)/viewLength;
    const across=Math.abs(((p.x-hp.x)*viewZ-(p.z-hp.z)*viewX)/viewLength);
    const farBand=THREE.MathUtils.smoothstep(-along,3,21);
    const nearBand=THREE.MathUtils.smoothstep(along,4,13);
    const depthScale=desktop?1-.32*farBand+.10*nearBand:1;
-   p.pivot.children[0].scale.setScalar(p.baseScale*depthScale);
+   p.scale=p.baseScale*depthScale;
    const sightlineClear=desktop&&along>0&&along<8&&across<1.45+along*.06;
 
    if(d<36)p.lastNear=time;
    // Reserve projected title / button space only during the entry shot.
    const projected=new THREE.Vector3(p.x,0,p.z).project(camera);
    const tip=new THREE.Vector3(p.x,2.7,p.z).project(camera);
-   const titleClear=floraIntro.value>.5&&Math.abs(projected.x)<(camera.aspect<1?.88:.4)&&tip.y>(camera.aspect<1?.29:.23)&&projected.y<.53;
-   const buttonClear=floraIntro.value>.5&&Math.abs(projected.x)<.46&&projected.y<-.57&&tip.y>-.91;
-   const heroClear=floraIntro.value>.5&&Math.abs(p.x-hp.x)<1.5&&p.z>hp.z-.5&&p.z<hp.z+2.6;
+   const titleClear=entry&&Math.abs(projected.x)<(portrait?.88:.4)&&tip.y>(portrait?.29:.23)&&projected.y<.53;
+   const buttonClear=entry&&Math.abs(projected.x)<.46&&projected.y<-.57&&tip.y>-.91;
+   const heroClear=entry&&Math.abs(p.x-hp.x)<1.5&&p.z>hp.z-.5&&p.z<hp.z+2.6;
    const wanted=!sightlineClear&&!p.clear&&!titleClear&&!buttonClear&&!heroClear&&d>1.7&&(d<36||(p.awake&&d<42&&time-p.lastNear<2.4));
-   if(wanted!==p.awake){p.awake=wanted;p.wakeAt=time+(wanted?.08*(Math.abs(ix+iz)%6):0); }
+   if(wanted!==p.awake){p.awake=wanted;p.wakeAt=time+(wanted?.08*(Math.abs(ix+iz)%6):0);}
    if(time>=p.wakeAt)p.life.set(p.awake?1:0);
-   const rise=p.life.step(dt);
-   p.group.visible=!(titleClear||buttonClear||heroClear)&&(rise>.002||p.awake);
-   p.pivot.rotation.x=-Math.PI/2*(1-rise)+Math.sin(time*.85+p.phase)*.055*Math.min(1,rise);
-   p.pivot.rotation.z=Math.sin(time*.7+p.phase)*.035*Math.min(1,rise);
+   const rise=p.life.step(dt);p.rise=rise;
+   p.visible=!(titleClear||buttonClear||heroClear)&&(rise>.002||p.awake);
+   p.rx=-Math.PI/2*(1-rise)+Math.sin(time*.85+p.phase)*.055*Math.min(1,rise);
+   p.rz=Math.sin(time*.7+p.phase)*.035*Math.min(1,rise);
+   // Paper thickness only reads near the lens, so the side walls follow the camera, not the hero.
+   p.near=Math.hypot(p.x-camera.position.x,p.z-camera.position.z)<Q.edgeRadius;
   }
  }
-
+ flora.sync();
 });
-H.onRestart(()=>{cancelTravel();pointer=null;for(const p of plants)if(p.life){p.worldKey='';p.life.reset(0);p.awake=false;}});
+H.onRestart(()=>{cancelTravel();pointer=null;printMesh.count=0;printUsed=printNext=0;for(const p of plants)if(p.life){p.worldKey='';p.life.reset(0);p.awake=false;}});
+// The governor only ever lowers quality; it never raises it back during a session.
+const governor=createGovernor();
+H.onFrame(dt=>{governor(dt,()=>{girl?.setLod(Q.heroLod);if(!Q.ao&&H.post&&H.post.o.ao!==0){H.post.o.ao=0;H.post.apply();}H.setQuality();});});
 const canvas=document.querySelector('canvas'),ray=new THREE.Raycaster();
 const groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function setRay(x,y){const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),H.camera);}
@@ -263,8 +253,8 @@ canvas.addEventListener('pointerup',e=>{
  if(pointer.hold){walkTarget=null;window.__papercraft.steer(0,0);}
  else if(!pointer.orbit){
   cancelTravel();setRay(e.clientX,e.clientY);
-  const hit=ray.intersectObjects(meshes,true).find(h=>h.object.userData.plant?.group.visible);
-  if(hit){macro=hit.object.userData.plant;document.querySelector('#close').hidden=false;}
+  const hit=flora.pick(ray.ray);
+  if(hit){macro=hit;document.querySelector('#close').hidden=false;}
   else{macro=null;document.querySelector('#close').hidden=true;walkTarget=groundPoint(e.clientX,e.clientY);}
  }
  pointer=null;
@@ -280,7 +270,7 @@ function movePad(e){
  const r=pad.getBoundingClientRect(),limit=r.width*.32;
  let x=(e.clientX-r.left-r.width/2)/limit,y=(e.clientY-r.top-r.height/2)/limit;
  const length=Math.hypot(x,y);if(length>1){x/=length;y/=length;}
- knob.style.transform=`translate(${x*limit}px,${y*limit}px)`;
+ knob.style.transform='translate('+(x*limit)+'px,'+(y*limit)+'px)';
  const pace=Math.max(0,(Math.min(1,length)-.12)/.88);
  // Camera right and horizontal forward keep dragging aligned with the screen.
  const right=new THREE.Vector3().setFromMatrixColumn(H.camera.matrixWorld,0);right.y=0;right.normalize();
@@ -292,7 +282,7 @@ pad.addEventListener('pointermove',movePad);
 for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,e=>{if(e.pointerId===padPointer)releasePad();});
 window.addEventListener('blur',releasePad);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releasePad();});
-window.__blackfield={entry:()=>({progress:introProgress,camera:H.camera.position.toArray()}),audio:()=>({enabled:audible,state:sound.ctx?.state||"locked",shared:H.audio===sound,volume:sound.volume,musicGain:music.chain?.master.gain.value,error:audioError}),navigation:()=>({target:walkTarget?.toArray()||null,holding:!!pointer?.hold}),edgeWalk:toggleEdgeWalk,route:()=>({active:edgeWalk,kind:routeKind}),reveal:()=>floraReveal.value,heading:()=>H.hero?.group.rotation.y,lighting:()=>({...lightField.state}),species:24,plants:plants.length,exploration:()=>({position:H.hero?.group.position.toArray(),pool:plants.length,visible:plants.filter(p=>p.group.visible).length,rising:plants.filter(p=>p.life?.target===1&&!p.life.atRest).length,falling:plants.filter(p=>p.life?.target===0&&!p.life.atRest).length}),travelerCards:girl?.state().cards||0,hero:()=>girl?.state(),turn:()=>document.querySelector('#turn').click(),rotateHero:()=>girl?.turn(clock),continuity,macro:(i=0)=>{macro=plants[i];document.querySelector('#close').hidden=false;},angle:()=>angle};
+window.__blackfield={entry:()=>({progress:introProgress,camera:H.camera.position.toArray()}),audio:()=>({enabled:audible,loaded:!!extras,state:extras?extras.state():'locked',error:audioError}),navigation:()=>({target:walkTarget?.toArray()||null,holding:!!pointer?.hold}),edgeWalk:toggleEdgeWalk,route:()=>({active:edgeWalk,kind:routeKind}),reveal:()=>floraReveal.value,heading:()=>H.hero?.group.rotation.y,lighting:()=>({...lightField.state}),species:flora.speciesCount,plants:plants.length,quality:()=>({tier:Q.tier,name:Q.name,level:Q.level,dpr:Q.dpr,shadow:Q.shadow,shadowEvery:Q.shadowEvery,edges:Q.edges,heroLod:Q.heroLod,ao:Q.ao}),exploration:()=>({position:H.hero?.group.position.toArray(),pool:plants.length,visible:plants.filter(p=>p.visible).length,rising:plants.filter(p=>p.life?.target===1&&!p.life.atRest).length,falling:plants.filter(p=>p.life?.target===0&&!p.life.atRest).length}),hero:()=>girl?.state(),turn:()=>document.querySelector('#turn').click(),rotateHero:()=>girl?.turn(clock),continuity,macro:(i=0)=>{macro=plants[i];document.querySelector('#close').hidden=false;},angle:()=>angle};
 
 H.start();
 

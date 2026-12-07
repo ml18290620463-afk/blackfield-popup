@@ -1,39 +1,72 @@
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#E7DED0;color:#3c3a37}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}header{position:fixed;top:42px;left:48px;z-index:2;pointer-events:none;animation:retreat 12s forwards}.edition{font:10px Georgia;letter-spacing:.18em}h1{font:normal 34px "Songti SC",serif;letter-spacing:.24em;margin:18px 0 10px}header p{font:13px "Songti SC",serif;letter-spacing:.2em}footer{position:fixed;bottom:32px;left:48px;right:48px;display:flex;align-items:end;justify-content:space-between;z-index:3}#hint{font:11px sans-serif;letter-spacing:.12em;opacity:.7}nav{display:flex;gap:10px}button{color:#484139;background:#e9e1d3ed;border:1px solid #b8ac9966;box-shadow:0 2px 4px #493b2415,inset 0 1px #fff8;cursor:pointer;padding:13px 20px;font:12px "Songti SC",serif;letter-spacing:.12em;border-radius:2px}button:hover{background:#f4ecdf}button:focus-visible{outline:2px solid #B95835;outline-offset:3px}button span{margin-left:18px}#direction{position:fixed;right:48px;top:44px;z-index:2;font:10px sans-serif;letter-spacing:.12em;display:flex;align-items:center;gap:12px}#direction i{width:24px;height:24px;border:1px solid #6b625a70;border-radius:50%;position:relative}#direction i:after{content:"";position:absolute;width:1px;height:10px;background:#665c50;left:11px;top:2px}.pad{display:none}@keyframes retreat{0%,55%{opacity:1}100%{opacity:.25}}@media(max-width:600px){header{left:24px;top:30px}h1{font-size:27px}.edition{font-size:8px}#direction{right:22px;top:38px}#direction span{display:none}footer{left:22px;right:22px;bottom:26px;display:block}#hint{font-size:9px;margin-bottom:15px;max-width:250px;line-height:1.8}button{padding:12px 15px}.pad{display:grid;position:fixed;right:22px;bottom:130px;grid-template-columns:repeat(3,33px);gap:3px;z-index:4}.pad button{padding:8px 0;touch-action:none}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}}@media(prefers-reduced-motion:reduce){header{animation:none}}footer nav{margin-left:auto}header{text-shadow:0 1px 12px #e7ded0,0 0 28px #e7ded0}body:has(#close:not([hidden])) header{opacity:.15;animation:none}
+/* Baseline: Chrome 61 (the minitool's Android WebView). No inset, no flex gap, no clamp() without a fallback, no :has(),
+   no env() without @supports. Styles may be inline in the document; scripts may not. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#EFE7DA;color:#3c3a37}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 
-header,#hint,#direction span{display:none!important}button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}nav button{min-width:44px}#direction{display:none}
+/* The first paint: a still of the entry view, cross-faded out once the live scene has drawn. */
+#poster{position:fixed;top:0;left:0;right:0;bottom:0;z-index:29;pointer-events:none;background:#EFE7DA;transition:opacity .7s ease}
+#poster img{display:block;width:100%;height:100%;object-fit:cover}
+#poster.gone{opacity:0}
+.is-blocked{pointer-events:none}
+body[data-portrait-blocked] #cover,body[data-portrait-blocked] #startup,body[data-portrait-blocked] canvas{pointer-events:none}
 
-/* Icon-only controls: selected routes and audio expose their actual state. */
-nav{align-items:center;gap:8px}nav button{width:48px;height:48px;padding:12px;position:relative;transition:background .18s,box-shadow .18s,color .18s}
-nav #hero-turn,nav #sound{margin-left:10px}
+footer{position:fixed;bottom:32px;left:48px;right:48px;display:flex;align-items:flex-end;justify-content:space-between;z-index:3}
+#hint{font:11px sans-serif;letter-spacing:.12em;opacity:.7;display:none}
+nav{display:flex;align-items:center;margin-left:auto}
+nav button+button{margin-left:8px}
+nav #hero-turn,nav #sound{margin-left:18px}
+button{color:#484139;background:#e9e1d3ed;border:1px solid #b8ac9966;box-shadow:0 2px 4px #493b2415,inset 0 1px #fff8;cursor:pointer;padding:13px 20px;font:12px "Songti SC",serif;letter-spacing:.12em;border-radius:2px}
+button:hover{background:#f4ecdf}
+button:focus{outline:2px solid #B95835;outline-offset:3px}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav button{min-width:44px;width:48px;height:48px;padding:12px;position:relative;transition:background .18s,box-shadow .18s,color .18s}
 button[aria-pressed="true"]{background:#74634f;color:#fff3dd;box-shadow:0 2px 6px #493b2430,inset 0 1px #ffffff30}
 button:active{transform:translateY(1px)}
 #sound[aria-pressed="false"] .sound-on,#sound[aria-pressed="true"] .sound-off{display:none}
-.pad button{min-width:44px;min-height:44px}.pad{grid-template-columns:repeat(3,44px);gap:5px}
-@media(max-width:600px){footer{left:12px;right:12px}nav{justify-content:flex-end;gap:5px}nav button{width:44px;height:44px;padding:10px}nav #hero-turn,nav #sound{margin-left:5px}.pad{right:16px;bottom:100px}}
+@media(max-width:600px){
+ footer{left:12px;right:12px;bottom:20px;display:block}
+ nav{justify-content:flex-end}
+ nav button+button{margin-left:5px}
+ nav #hero-turn,nav #sound{margin-left:10px}
+ nav button{width:44px;height:44px;padding:10px}
+}
 
 /* Continuous circular drag control, available to mouse and touch. */
-.pad{display:block;position:fixed;left:32px;right:auto;bottom:28px;width:112px;height:112px;border-radius:50%;z-index:5;touch-action:none;user-select:none;cursor:grab;background:rgba(233,225,211,.65);border:1px solid rgba(115,93,68,.25);box-shadow:inset 0 1px 3px #fff8,0 3px 16px #493b2415}
-.pad-ring{position:absolute;inset:16px;border:1px solid #74634f30;border-radius:50%;pointer-events:none}
+.pad{display:block;position:fixed;left:32px;bottom:28px;width:112px;height:112px;border-radius:50%;z-index:5;touch-action:none;user-select:none;cursor:grab;background:rgba(233,225,211,.65);border:1px solid rgba(115,93,68,.25);box-shadow:inset 0 1px 3px #fff8,0 3px 16px #493b2415}
+.pad-ring{position:absolute;top:16px;left:16px;right:16px;bottom:16px;border:1px solid #74634f30;border-radius:50%;pointer-events:none}
 .pad-knob{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:#9d8164;box-shadow:inset 0 1px 2px #fff7,0 3px 8px #493b2430;pointer-events:none}
-.pad.active{cursor:grabbing;background:#e9e1d3e8}.pad.active .pad-knob{background:#80664e}
-.pad:focus,button:focus{outline:2px solid #B95835;outline-offset:3px}
-@media(max-width:600px){.pad{left:18px;bottom:94px;width:104px;height:104px}.pad-knob{left:32px;top:32px}footer{bottom:calc(20px + env(safe-area-inset-bottom,0px))}.pad{bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
+.pad.active{cursor:grabbing;background:#e9e1d3e8}
+.pad.active .pad-knob{background:#80664e}
+.pad:focus{outline:2px solid #B95835;outline-offset:3px}
+@media(max-width:600px){.pad{left:18px;bottom:90px;width:104px;height:104px}.pad-knob{left:32px;top:32px}}
+@supports (bottom:env(safe-area-inset-bottom)){
+ @media(max-width:600px){footer{bottom:calc(20px + env(safe-area-inset-bottom))}.pad{bottom:calc(90px + env(safe-area-inset-bottom))}}
+}
 
-#startup{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);width:64px;height:64px;padding:14px;border:1px solid #9d816440;border-radius:50%;background:#e7ded0e8;color:#80664e;z-index:20}#startup[hidden]{display:none}#startup svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;animation:startup-spin 1.8s linear infinite}#startup circle{opacity:.18}#startup .retry-tip{display:none}#startup.retry svg{animation:none}#startup.retry .retry-tip{display:block}body[data-loading] footer,body[data-loading] .pad{pointer-events:none;opacity:.4}@keyframes startup-spin{to{transform:rotate(360deg)}}
+#startup{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);width:64px;height:64px;padding:14px;border:1px solid #9d816440;border-radius:50%;background:#e7ded0e8;color:#80664e;z-index:20}
+#startup[hidden]{display:none}
+#startup svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;animation:startup-spin 1.8s linear infinite}
+#startup circle{opacity:.18}
+#startup .retry-tip{display:none}
+#startup.retry svg{animation:none}
+#startup.retry .retry-tip{display:block}
+body[data-loading] footer,body[data-loading] .pad{pointer-events:none;opacity:.4}
+@keyframes startup-spin{to{transform:rotate(360deg)}}
 
 /* Live 3D gallery entrance. Typography never substitutes for the scene. */
-html,body{background:#EFE7DA}
-#cover{position:fixed;inset:0;z-index:30;touch-action:none;transition:opacity .45s ease}
+#cover{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;touch-action:none;transition:opacity .45s ease}
 .entry-title{position:absolute;top:23%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;color:#1E2126;isolation:isolate}
-.entry-title:before{content:"";position:absolute;inset:-24px -28px;z-index:-1;background:radial-gradient(ellipse,#efe7da66 0%,#efe7da22 40%,transparent 72%);pointer-events:none}
-.entry-title h2{font:normal clamp(25px,3.4vw,48px)/1.5 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin:0;white-space:nowrap}
-.entry-title p{font:clamp(12px,1.3vw,18px)/1.8 "Songti SC",serif;letter-spacing:.18em;color:#3A3E45;margin:12px 0}
+.entry-title:before{content:"";position:absolute;top:-24px;left:-28px;right:-28px;bottom:-24px;z-index:-1;background:radial-gradient(ellipse,#efe7da66 0%,#efe7da22 40%,transparent 72%);pointer-events:none}
+.entry-title h2{font:normal 34px/1.5 "Songti SC","Noto Serif CJK SC",serif;font-size:clamp(25px,3.4vw,48px);letter-spacing:.07em;margin:0;white-space:nowrap}
+.entry-title p{font:14px/1.8 "Songti SC",serif;font-size:clamp(12px,1.3vw,18px);letter-spacing:.18em;color:#3A3E45;margin:12px 0}
 .entry-rule{position:relative;width:56%;max-width:360px;height:1px;margin:14px auto;background:linear-gradient(90deg,transparent,#b8362e55,transparent)}
 .entry-rule i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:normal 10px serif;color:#B8362E;background:#efe7da;padding:0 9px}
 #enter-experience{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);height:50px;min-width:180px;background:#F5EFE4;border:1px solid #fff8;box-shadow:0 3px 0 #c5b49c70,0 8px 18px #58432c24;font-size:18px;animation:entry-breathe 3s ease-in-out infinite}
 #enter-experience i{position:absolute;top:-12px;left:calc(50% - 10px);font:normal 21px serif;color:#B8362E}
 #enter-experience:hover{transform:translate(-50%,-2px);box-shadow:0 3px 0 #c5b49c70,0 8px 28px #e6b36e60}
-#cover.leaving{opacity:0;pointer-events:auto}#cover[hidden]{display:none}
+#cover.leaving{opacity:0;pointer-events:auto}
+#cover[hidden]{display:none}
 body[data-cover] footer,body[data-cover] #walk-pad{visibility:hidden}
 body[data-cover] #startup{z-index:31;top:auto;bottom:18px;width:40px;height:40px;padding:8px}
 @keyframes entry-breathe{50%{box-shadow:0 3px 0 #c5b49c70,0 6px 25px #f0cc8e65}}
@@ -41,7 +74,12 @@ body[data-cover] #startup{z-index:31;top:auto;bottom:18px;width:40px;height:40px
 @media(prefers-reduced-motion:reduce){#enter-experience{animation:none}}
 
 /* Phones use portrait; desktop windows remain unrestricted. */
-#portrait-notice{display:none;position:fixed;inset:0;z-index:1000;background:#EFE7DA;color:#1E2126;align-items:center;justify-content:center;flex-direction:column;gap:20px;touch-action:none;user-select:none}
+#portrait-notice{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:#EFE7DA;color:#1E2126;align-items:center;justify-content:center;flex-direction:column;touch-action:none;user-select:none}
 #portrait-notice svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-#portrait-notice p{margin:0;font:14px/1.6 "Songti SC",serif;letter-spacing:.12em}
+#portrait-notice p{margin:20px 0 0;font:14px/1.6 "Songti SC",serif;letter-spacing:.12em}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){#portrait-notice{display:flex}}
+
+/* Recovery states. */
+.diag-retry{display:block;margin:10px auto 0;padding:8px 20px;color:#34302b;background:#fff9ed;border:1px solid #b8a997;border-radius:6px}
+body[data-context-lost] canvas{opacity:.35}
+body[data-context-lost]:after{content:"正在恢复画面…";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;padding:10px 16px;background:#f5efe4;color:#34302b;font:13px/1.6 sans-serif;border-radius:6px}
